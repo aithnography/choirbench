@@ -16,6 +16,12 @@ After a successful take, choose **Join phrases** to sing the transition into the
 
 For a warm-up, open **Vocal exercises**. The guided set models a steady vowel, upward and downward glides, and five separately breathed scale notes in a comfortable key. You can also choose just one exercise. [Exercise player](https://aithnography.github.io/choirbench/exercises.html) · [What the singer studies measured](docs/vocal-exercises.md)
 
+## Three ways to practice
+
+- **Practice the entrance** plays the two bars immediately before your selected passage’s first sung note. Wear headphones, listen to the other parts, and enter on the first word. A missed entrance offers one pitch hint and a fresh attempt. The drill checks the first note and approximate beat. Full-phrase recall marks are earned separately.
+- **Practice for 5 minutes** starts with a due passage that fits your tempo, or your current phrase on a fresh device. It picks a recurring written-note correction for a slow echo and finishes by asking you to sing through the spot from memory in two joined phrases. Repeat a step or choose the next one. The timer reserves time for the join, pauses when you switch tabs, and lets an ongoing take finish.
+- Select **Enable local take replay** before singing. After a take, tap the highlighted note or choose a bar under **Compare a bar** to hear the model followed by your own singing at the original tempo and level. **Discard take** clears it immediately. A new graded take, passage change, or reload also clears the audio.
+
 ## Sing with the ensemble
 
 Open **Backing tracks** and **Play mix**. Start with tenor alone, add the alto to hear an entrance against another voice, then choose **Everyone except tenor** and supply the missing line yourself. Each of the four choir parts and eight orchestral parts has its own switch. A part joins on the current beat even if you turn it on halfway through a held note. The selected tempo applies to every part. **Sing phrase** and **Review from memory** use the microphone with the backing silent.
@@ -26,7 +32,7 @@ The choir layers use recordings of human singers on “ah.” To hear the Englis
 
 - Rust compiled to SIMD WebAssembly runs a YIN-derived periodicity estimator in a Web Audio AudioWorklet. At 48 kHz the acoustic window is about 43 ms. The analyzer emits a timestamped observation every 10 ms. Reference tones and count-ins use the audio clock.
 - The singer gets one priority correction per take. Pitch comes first. Rhythm adds relative entrance, release and rest checks. Dynamics compares written levels with your own vocal references when the browser confirms that mic processing is off. Optional held-vowel exercises teach a steady tone, crescendo, or taper. Live visual cues can be hidden.
-- Everything is static. Microphone samples stay inside the audio graph. There is no account, audio recording, analytics endpoint, or audio upload. The browser stores phrase marks and preferences locally.
+- Everything is static. Microphone audio stays on the device. Optional bar replay keeps the most recent take in tab memory. The browser saves rehearsal settings, review dates, marks, and written note positions for recurring corrections.
 - The score and audio engine are independent. The app coaches tenor. Soprano, alto and bass are available as accompaniment. Each future learning part needs its own underlay, notated excerpts, phrase boundaries and validated scoring range. [Design, pedagogy, thresholds and next-part plan](docs/design.md)
 
 ## Run locally

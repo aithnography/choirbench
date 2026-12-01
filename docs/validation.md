@@ -18,6 +18,14 @@ The joined-passage tests check that every written event in every selectable scop
 
 The written-dynamics journey gives the coach three real microphone-fixture levels, matches the opening forte, adds a reference in a lower register, and sings the piano entry in bar 33 twice. It receives a correction at its former forte level and passes at its piano level. The checks also cover ambiguous levels, clipping, and an unmeasured register. These tests measure repeatability of microphone-level comparisons. A conductor-rated assessment of expressive accuracy is still open.
 
+## Entrance, five-minute practice and bar replay
+
+A browser fixture sings bar 33 against the actual accompaniment. It enters on a wrong pitch, uses the single-note hint, comes in late on the correct pitch, then enters correctly without the hint. The test verifies ensemble sample requests, the absence of tenor samples and count-in tones, microphone release, and separate full-phrase recall marks.
+
+The five-minute journey starts with a due phrase, recalls it from memory, echoes a previously missed figure in bar 33, and sings phrases 10–11 together from memory. It checks that the slow echo preserves the recurring correction and that the due phrase receives its next review date. A fresh-profile journey exercises the time limit and an interrupted recording.
+
+For bar replay, a synthetic tenor raises the second “Hal” in the opening by a semitone. The singer taps the marked note in bar 5. The browser test inspects the replayed PCM for the sharp pitch and the exact excerpt duration, changes bars, discards the take, and verifies that a reload restores the opt-in default. A sample-window test checks the boundaries across audio blocks and tied notes. Physical-device timing and director agreement remain open.
+
 ## Latency and throughput
 
 One MacBook Air (Mac17,3), Node/V8, 48 kHz mono, 128-sample blocks, Rust 1.90.0 release. A paired benchmark processed the same seven concert pitches across the tenor and adjacent range with a three-harmonic signal. Warm-up blocks were excluded from timing. Re-run with `npm run bench`.

@@ -721,3 +721,63 @@ footer a {
   color: #f4f7ee;
   font-size: 0.9rem;
 }
+
+#short-practice {
+  margin: 0 0 12px;
+}
+#short-plan {
+  padding: 14px 18px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #edf1e6;
+}
+.plan-heading,
+.cue-row {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.plan-heading {
+  justify-content: space-between;
+}
+#plan-help {
+  margin: 5px 0 9px;
+}
+#plan-time {
+  font-variant-numeric: tabular-nums;
+}
+.cue-row {
+  padding: 8px clamp(14px, 3vw, 24px);
+  border-top: 1px solid var(--line);
+}
+.cue-row span,
+.replay-opt small {
+  font-size: 0.83rem;
+}
+.replay-opt {
+  flex-basis: 100%;
+  cursor: pointer;
+}
+.replay-opt small {
+  font-weight: normal;
+  margin-left: 0.4em;
+}
+#bar-replay {
+  margin-top: 14px;
+  border-top: 1px solid #718677;
+  padding-top: 10px;
+}
+#bar-replay :is(button, select) {
+  margin: 3px 4px 3px 0;
+}
+#bar-replay label,
+#bar-replay [role="status"] {
+  display: block;
+  color: inherit;
+}
+.in-drill .cue-row,
+.performing .cue-row,
+.performing #bar-replay {
+  display: none;
+}

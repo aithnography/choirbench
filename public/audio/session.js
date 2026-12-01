@@ -55,7 +55,20 @@ export class Session {
       numberOfOutputs: 1,
     });
     this.processor.port.onmessage = (e) => {
-      if (!this.closed) onFrame(e.data);
+      if (this.closed) return;
+      if (e.data.kind === "pcm") this.capture?.chunks.push(e.data);
+      else if (e.data.kind === "captured") {
+        if (this.capture) {
+          const take = this.capture;
+          let next = 0;
+          take.complete =
+            take.chunks.every(({ offset, used }) => {
+              if (offset !== next) return false;
+              next += used;
+              return true;
+            }) && next === take.length;
+        }
+      } else onFrame(e.data);
     };
     this.processor.onprocessorerror = () => this.onLoss?.();
     track.onended = () => this.onLoss?.();
@@ -63,6 +76,17 @@ export class Session {
     this.input.connect(this.processor);
     // The processor writes no output. Monitoring a singer here would create feedback.
     this.processor.connect(ac.destination);
+  }
+  captureTake(at, duration) {
+    const rate = this.context.sampleRate;
+    const start = Math.round(at * rate);
+    const length = Math.round(duration * rate);
+    this.capture = { rate, length, chunks: [], complete: false };
+    this.processor.port.postMessage({
+      kind: "capture",
+      start,
+      end: start + length,
+    });
   }
   tone(
     hz,
@@ -161,6 +185,7 @@ export class Session {
   }
   close() {
     this.closed = true;
+    this.capture = null;
     this.stopReference?.();
     this.stream?.getTracks().forEach((t) => t.stop());
     this.processor?.port.close();

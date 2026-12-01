@@ -217,6 +217,7 @@ export class Staff {
         Number(group.dataset.writtenBeat),
         Number(group.dataset.writtenDuration),
       ),
+      Number(group.dataset.writtenBeat),
     );
   }
   async show(files, notes) {

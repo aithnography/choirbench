@@ -546,3 +546,235 @@ test("sing the printed forte, then soften for the printed piano at The kingdom o
   await page.locator("#sing").click();
   await verdict(page, /matched the written dynamics/);
 });
+
+test("find the bar-33 entrance from the actual ensemble, take one hint, then correct a late entry", async ({
+  page,
+}) => {
+  const files = [];
+  page.on("request", (req) => {
+    if (req.url().endsWith(".wav")) files.push(req.url());
+  });
+  await instrument(page);
+  await page.locator("#phrase").selectOption("10");
+  await tempo(page, 120);
+  await page.evaluate(() => {
+    window.cueAttempt = { hz: 261.626, delay: 0 };
+    const nativeStart = AudioBufferSourceNode.prototype.start;
+    window.singIntoFixture = (ac, destination) => {
+      let scheduled = false;
+      AudioBufferSourceNode.prototype.start = function (...args) {
+        if (!scheduled && this.context === ac && args.length === 2) {
+          scheduled = true;
+          const { hz, delay } = window.cueAttempt;
+          const b = ac.createBuffer(1, ac.sampleRate * 0.38, ac.sampleRate);
+          const pcm = b.getChannelData(0);
+          for (let i = 0; i < pcm.length; i++)
+            pcm[i] = 0.16 * Math.sin((2 * Math.PI * hz * i) / ac.sampleRate);
+          const source = ac.createBufferSource();
+          source.buffer = b;
+          source.connect(destination);
+          nativeStart.call(source, args[0] + 4 + delay);
+        }
+        return nativeStart.apply(this, args);
+      };
+    };
+  });
+  await page.locator("#entrance").click();
+  await verdict(page, /first note was low/);
+  expect(files.some((f) => f.includes("/instruments/"))).toBe(true);
+  expect(files.some((f) => f.includes("/voices/tenor-"))).toBe(false);
+  expect(await page.evaluate(() => window.audioProbe.output)).toEqual([]);
+  await page.evaluate(() => {
+    window.cueAttempt = { hz: 293.665, delay: 0.35 };
+  });
+  await page
+    .getByRole("button", { name: "Hear a pitch hint and retry" })
+    .click();
+  await verdict(page, /came in late/);
+  const hints = await page.evaluate(() => window.audioProbe.output);
+  expect(hints).toHaveLength(1);
+  expect(hints[0][0]).toBeCloseTo(293.66, 1);
+  await page.evaluate(() => {
+    window.cueAttempt.delay = 0;
+  });
+  await page.locator("#entrance").click();
+  await verdict(page, /found the entrance/);
+  await expect(page.locator("#progress")).toHaveText("No recall marks yet");
+});
+
+test("compare the marked bar's model with locally captured singing and discard the take", async ({
+  page,
+}) => {
+  await instrument(page);
+  await setupSinger(page, { opts: { detune: { 4: 100 } } });
+  await expect(page.locator("#keep-take")).not.toBeChecked();
+  await page.locator("#keep-take").check();
+  const outgoing = [];
+  page.on("request", (req) => {
+    if (req.method() !== "GET") outgoing.push(req.url());
+  });
+  await page.locator("#sing").click();
+  await verdict(page, /landed high/);
+  await expect(page.locator("#replay-bar")).toHaveValue("5");
+  expect(
+    await page.evaluate(
+      () =>
+        JSON.parse(
+          localStorage.getItem("choirbench.v1.trouble.handel-hallelujah/tenor"),
+        )[16].stage,
+    ),
+  ).toBe("pitch");
+  await page.evaluate(() => {
+    const nativeStart = AudioBufferSourceNode.prototype.start;
+    window.replayed = [];
+    AudioBufferSourceNode.prototype.start = function (...args) {
+      const b = this.buffer,
+        data = b.getChannelData(0),
+        rate = b.sampleRate;
+      const hz = (() => {
+        let crossings = 0;
+        for (let i = Math.round(0.14 * rate); i < Math.round(0.44 * rate); i++)
+          if (data[i - 1] <= 0 && data[i] > 0) crossings++;
+        return crossings / 0.3;
+      })();
+      window.replayed.push({ seconds: b.duration, hz, start: args[0] });
+      return nativeStart.apply(this, args);
+    };
+  });
+  await page.locator("#staff .trouble .note-hit").first().click();
+  await expect(page.locator("#bar-replay [role=status]")).toHaveText(
+    "Model · bar 5",
+  );
+  await expect(page.locator("#bar-replay [role=status]")).toHaveText(
+    "Your take · bar 5",
+  );
+  const [clip] = await page.evaluate(() => window.replayed);
+  expect(clip.seconds).toBeCloseTo(1.5, 2);
+  expect(clip.hz).toBeGreaterThan(385);
+  expect(clip.hz).toBeLessThan(400);
+  await page.getByRole("button", { name: "Stop replay" }).click();
+  await page.locator("#replay-bar").selectOption("4");
+  await page.getByRole("button", { name: "Hear model, then me" }).click();
+  await expect(page.locator("#bar-replay [role=status]")).toHaveText(
+    "Model · bar 4",
+  );
+  await page.getByRole("button", { name: "Discard take" }).click();
+  await expect(page.locator("#bar-replay")).toBeHidden();
+  expect(outgoing).toEqual([]);
+  await page.reload();
+  await expect(page.locator("#keep-take")).not.toBeChecked();
+  await page.locator("#sing").click();
+  await verdict(page, /clear singing voice/);
+  await expect(page.locator("#bar-replay")).toBeHidden();
+});
+
+test("a five-minute rehearsal recalls a due phrase, repairs a recurring error, and sings into it from the previous phrase", async ({
+  page,
+}) => {
+  const { repairFigure } = await import("../../public/practice.js");
+  await instrument(page);
+  await setupSinger(page);
+  const today = await page.evaluate(() => {
+    const d = new Date();
+    return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000;
+  });
+  await page.evaluate((day) => {
+    localStorage.setItem(
+      "choirbench.v1.review.handel-hallelujah/tenor/12",
+      JSON.stringify(day),
+    );
+    localStorage.setItem(
+      "choirbench.v1.trouble.handel-hallelujah/tenor",
+      JSON.stringify({ 131: { count: 2, stage: "pitch", day } }),
+    );
+  }, today);
+  await page.locator("#short-start").click();
+  await expect(page.locator("#plan-step")).toContainText("1 of 3 · Recall");
+  await expect(page.locator("#verdict")).toHaveText("Sing from memory.", {
+    timeout: 10000,
+  });
+  await verdict(page, /entrances and holds/);
+  expect(
+    await page.evaluate(() =>
+      Number(
+        localStorage.getItem("choirbench.v1.review.handel-hallelujah/tenor/12"),
+      ),
+    ),
+  ).toBe(today + 7);
+  const target = score.phrases[10],
+    ns = getPassage(score, target, 96);
+  const figure = repairFigure(ns, 0, target);
+  await feedSinger(
+    page,
+    getPassage(score, figure, 96),
+    ((figure.endBeat - figure.startBeat) * 60) / 96,
+    96,
+  );
+  await page.locator("#plan-next").click();
+  await expect(page.locator("#plan-help")).toContainText(
+    "recurring correction in bar 33",
+  );
+  await verdict(page, /centered/);
+  expect(
+    await page.evaluate(
+      () =>
+        JSON.parse(
+          localStorage.getItem("choirbench.v1.trouble.handel-hallelujah/tenor"),
+        )[131].count,
+    ),
+  ).toBe(2);
+  const scope = { startBeat: 112, endBeat: 147 };
+  await feedSinger(page, getPassage(score, scope, 120), 17.5, 120);
+  await page.locator("#plan-next").click();
+  await expect(page.locator("#plan-step")).toContainText("3 of 3");
+  await expect(page.locator("#position")).toHaveText("Phrases 10–11 of 29");
+  await expect(page.locator("#chart")).toHaveCSS("visibility", "hidden");
+  await verdict(page, /entrances and holds/);
+  await page.locator("#plan-next").click();
+  await expect(page.locator("#verdict")).toHaveText("Practice complete.");
+  await expect(page.locator("#phrase")).toHaveValue("0");
+  await expect(page.locator("#short-start")).toBeEnabled();
+});
+
+test("a fresh five-minute session expires between takes, and interrupting an opted-in take discards its audio", async ({
+  page,
+}) => {
+  await instrument(page);
+  await tempo(page, 120);
+  await page.evaluate(() => {
+    const send = MessagePort.prototype.postMessage;
+    window.captureRequests = 0;
+    MessagePort.prototype.postMessage = function (...args) {
+      if (args[0]?.kind === "capture") window.captureRequests++;
+      return send.apply(this, args);
+    };
+  });
+  await page.locator("#short-start").click();
+  await expect(page.locator("#plan-help")).toContainText(
+    "No short passage is due",
+  );
+  await expect(page.locator("#verdict")).toHaveText("Your turn.", {
+    timeout: 10000,
+  });
+  await page.locator("#stop").click();
+  expect(await page.evaluate(() => window.captureRequests)).toBe(0);
+  await page.evaluate(() => {
+    const original = Date.now;
+    Date.now = () => original() + 301000;
+  });
+  await expect(page.locator("#verdict")).toHaveText("Five minutes complete.");
+  await expect(page.locator("#short-plan")).toBeHidden();
+  await page.locator("#keep-take").check();
+  await page.locator("#sing").click();
+  await expect(page.locator("#verdict")).toHaveText("Your turn.", {
+    timeout: 10000,
+  });
+  await page.locator("#stop").click();
+  expect(await page.evaluate(() => window.captureRequests)).toBe(1);
+  await expect(page.locator("#bar-replay")).toBeHidden();
+  expect(
+    await page.evaluate(() =>
+      window.audioProbe.streams.every((t) => t.readyState === "ended"),
+    ),
+  ).toBe(true);
+});

@@ -32,6 +32,17 @@
           >
         </div>
       </section>
+      <section id="short-practice" aria-label="Five-minute practice">
+        <button id="short-start" disabled>Practice for 5 minutes</button>
+        <div id="short-plan" hidden>
+          <div class="plan-heading">
+            <strong id="plan-step"></strong><span id="plan-time"></span>
+          </div>
+          <p id="plan-help"></p>
+          <button id="plan-next" hidden>Next step</button>
+          <button id="plan-end">End session</button>
+        </div>
+      </section>
       <section id="review-panel" aria-label="Spaced review" hidden>
         <div>
           <span class="label" id="review-when"></span
@@ -94,6 +105,13 @@
           ><button id="starting" disabled>Starting note</button
           ><button id="stop" hidden>Stop</button
           ><button id="leave-drill" hidden>Back to whole phrase</button>
+        </div>
+        <div class="cue-row">
+          <button id="entrance" disabled>Practice the entrance</button>
+          <span
+            >Hear two bars of the ensemble, then sing your first word. Use
+            headphones.</span
+          >
         </div>
         <details id="ensemble">
           <summary>Backing tracks</summary>
@@ -181,6 +199,13 @@
           </select>
           <button id="set-levels" hidden>Set my p, f, ff</button>
         </div>
+        <label class="replay-opt"
+          ><input type="checkbox" id="keep-take" autocomplete="off" /> Enable
+          local take replay
+          <small
+            >Cleared on a new take, passage change, or page reload.</small
+          ></label
+        >
       </section>
       <section class="feedback" aria-label="Take feedback">
         <div class="feedbackbar">
@@ -197,6 +222,14 @@
         </div>
         <button id="action" hidden></button>
         <button id="join" hidden></button>
+        <section id="bar-replay" aria-label="Compare this take" hidden>
+          <label for="replay-bar">Compare a bar</label>
+          <select id="replay-bar"></select>
+          <button data-compare>Hear model, then me</button>
+          <button data-end hidden>Stop replay</button>
+          <button data-delete>Discard take</button>
+          <span role="status"></span>
+        </section>
       </section>
       <details>
         <summary>How the rehearsal works</summary>

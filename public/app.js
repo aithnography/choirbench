@@ -9,6 +9,10 @@ import {
   repairFigure,
   soundingNoteIndex,
 } from "./practice.js";
+import { ReplayPanel } from "./local-replay.js";
+import { EnsembleTake } from "./audio/mixer.js";
+import { entranceWindow, assessEntrance } from "./entrances.js";
+import { shortPlan, updateTrouble } from "./short-practice.js";
 import { Staff } from "./notation.js";
 import { largerPassage, practicePassages, systemsFor } from "./passages.js";
 import { dueDay, nextReview, practiceDay, reviewDate } from "./reviews.js";
@@ -25,6 +29,7 @@ import {
 } from "./dynamics.js";
 
 const $ = (id) => document.getElementById(id);
+const replay = new ReplayPanel($("bar-replay"), $("keep-take"));
 const focusButtons = [...document.querySelectorAll("[data-focus]")];
 const namespace = "choirbench.v1";
 function load(key, fallback) {
@@ -82,6 +87,7 @@ function explainSymbol(text) {
   $("note-detail").textContent = text;
   $("note-detail").hidden = false;
 }
+replay.onClear = () => setDisplay(display);
 const staff = new Staff($("staff"), auditionNote, explainSymbol);
 const ensemble = new EnsemblePanel(
   $("ensemble"),
@@ -90,17 +96,20 @@ const ensemble = new EnsemblePanel(
   () => start("mix"),
 );
 function stopAudition() {
+  replay.stop();
   clearTimeout(auditionTimer);
   audition?.close();
   audition = null;
 }
-async function auditionNote(n, description) {
+async function auditionNote(n, description, writtenBeat = n.beat) {
   if (session) return;
   stopAudition();
   pickedNote = n;
-  $("practice-selection").hidden = Boolean(drill);
+  $("practice-selection").hidden = Boolean(drill || plan);
   $("note-detail").textContent = description;
   $("note-detail").hidden = false;
+  const bar = 1 + Math.floor(writtenBeat / 4);
+  if (replay.take && replay.hasBar(bar)) return replay.compare(bar);
   let a;
   try {
     a = audition = new Session();
@@ -133,7 +142,9 @@ function setDisplay(view) {
     ? "Your pitch"
     : "Pitch guide";
   $("chart-hint").textContent = engraved
-    ? "Select a note to hear it, or a symbol to read it."
+    ? replay.take
+      ? "Select a note to compare that bar with your take."
+      : "Select a note to hear it, or a symbol to read it."
     : lastTake?.trace.length
       ? "Green: score · Copper: your voice, aligned to your pulse"
       : "Sounding pitches";
@@ -192,7 +203,7 @@ function refreshReviews() {
   document.querySelector(".paper").classList.toggle("review-covered", cover);
   if (!cover) staff.prepareHitAreas();
   $("score-cover").hidden = !cover;
-  $("review-panel").hidden = !first || !!drill || !!session;
+  $("review-panel").hidden = !!plan || !first || !!drill || !!session;
   if (!first) return;
   $("review-when").textContent = due.length
     ? "Due for recall"
@@ -231,7 +242,12 @@ function controls(busy) {
   document.body.classList.toggle("in-drill", Boolean(drill));
   staff.locked = busy;
   $("chart-hint").hidden = busy;
-  $("leave-drill").hidden = !drill;
+  $("leave-drill").hidden = !drill || !!plan;
+  $("entrance").disabled = busy || !!drill || !!plan;
+  $("short-start").disabled = busy || !!drill;
+  $("keep-take").disabled = busy;
+  $("plan-next").disabled = busy;
+  $("entrance").parentElement.hidden = !!plan || !!drill || busy;
   $("view-staff").disabled = busy;
   $("view-pitch").disabled = busy;
   for (const el of [$("sing"), $("listen"), $("starting")]) el.hidden = busy;
@@ -243,11 +259,11 @@ function controls(busy) {
     $("shape"),
     ...focusButtons,
   ])
-    el.disabled = busy;
+    el.disabled = busy || !!plan;
   $("prev").disabled =
-    busy || passages[index - 1]?.group !== passages[index].group;
+    busy || !!plan || passages[index - 1]?.group !== passages[index].group;
   $("next").disabled =
-    busy || passages[index + 1]?.group !== passages[index].group;
+    busy || !!plan || passages[index + 1]?.group !== passages[index].group;
   refreshReviews();
 }
 let chartNotes = [],
@@ -406,6 +422,12 @@ function reset() {
   $("note-detail").hidden = true;
   const scope = passages[index];
   phrase = drill?.figure || scope;
+  if (
+    replay.take &&
+    (replay.take.phrase.startBeat !== phrase.startBeat ||
+      replay.take.phrase.endBeat !== phrase.endBeat)
+  )
+    replay.clear();
   $("join").hidden = true;
   const unit =
     drill || scope.unit === "phrase"
@@ -492,7 +514,7 @@ function reset() {
       : help[focus],
   );
   save(".settings", {
-    index,
+    index: plan?.previous ?? index,
     focus,
     bpm: fullBpm(),
     shape: $("shape").value,
@@ -503,6 +525,7 @@ function reset() {
 function finish() {
   run++;
   cancelAnimationFrame(frameRequest);
+  session?.cueMix?.close();
   session?.close();
   session = null;
   $("live").hidden = true;
@@ -725,10 +748,41 @@ function startFigure(noteIndex, targetStage) {
   start("echo");
 }
 $("practice-selection").onclick = () => {
-  if (pickedNote && !session && !drill)
+  if (pickedNote && !session && !drill && !plan)
     startFigure(notes.indexOf(pickedNote), focus);
 };
 function showReview(review, frames, noiseDb, scheduled, day) {
+  let trouble = load(troubleKey(), {});
+  if (!drill || review.kind === "retry") {
+    trouble = updateTrouble(trouble, notes, review, day);
+    save(troubleKey(), trouble);
+  }
+  if (plan && review.kind !== "uncertain") {
+    plan.attempted = true;
+    if (
+      plan.step === 0 &&
+      !plan.repeats &&
+      review.kind === "retry" &&
+      notes[review.noteIndex]
+    ) {
+      const revised = shortPlan(
+        score,
+        passages[index],
+        [],
+        trouble,
+        day,
+        fullBpm(),
+      );
+      Object.assign(plan, {
+        beat: revised.beat,
+        stage: revised.stage,
+        spot: revised.spot,
+        repeats: revised.repeats,
+        context: revised.context,
+      });
+    }
+    planHeading();
+  }
   const trace =
     review.stage === "signal"
       ? []
@@ -757,7 +811,7 @@ function showReview(review, frames, noiseDb, scheduled, day) {
     staff.problem(notes[review.noteIndex].beat);
   }
   let nextDate = null;
-  if (!drill) {
+  if (!drill && !(plan?.extra && plan.step === 2)) {
     const previous = scheduledDay(phrase);
     const next = nextReview(previous, day, review, scheduled);
     if (next !== previous) {
@@ -769,7 +823,7 @@ function showReview(review, frames, noiseDb, scheduled, day) {
       history = stored;
     const marked = recordRecall(history, phraseKey(), {
       review,
-      hidden: scheduled || $("guide").value === "off",
+      hidden: scheduled || plan?.step === 2 || $("guide").value === "off",
       bpm: bpm(),
       target: score.sourceTempo,
       day: localDay(),
@@ -781,6 +835,13 @@ function showReview(review, frames, noiseDb, scheduled, day) {
   }
   progress();
   refreshReviews();
+  if (plan && !review.needsCalibration) {
+    setMessage(review.title, review.detail, {
+      text: plan.attempted ? $("plan-next").textContent : "Repeat this step",
+      fn: () => (plan.attempted ? $("plan-next").click() : start("sing")),
+    });
+    return;
+  }
   if (review.needsCalibration) {
     setMessage(review.title, review.detail, {
       text: Number.isFinite(review.calibrationMidi)
@@ -894,15 +955,26 @@ function showReview(review, frames, noiseDb, scheduled, day) {
 async function start(mode) {
   if (session || !score) return;
   if (mode === "sing" && drill?.step === "echo") mode = "echo";
+  if (mode === "sing" && plan?.step === 0 && plan.due && !plan.attempted)
+    mode = "review";
   const scheduled = mode === "review";
   $("join").hidden = true;
   const day = practiceDay();
   if (!scheduled && !drill) studyInstead();
-  const takeStage = scheduled ? "rhythm" : stage();
+  const takeStage =
+    scheduled || plan?.step === 2
+      ? plan?.step === 2 && plan.stage === "dynamics"
+        ? "dynamics"
+        : "rhythm"
+      : plan?.step === 0
+        ? "pitch"
+        : stage();
   const singing = mode === "sing" || mode === "echo" || scheduled;
+  if (singing) replay.clear();
   const hidden =
     singing &&
     (scheduled ||
+      plan?.step === 2 ||
       (drill ? drill.step === "transfer" : $("guide").value === "off"));
   stopAudition();
   lastTake = null;
@@ -1080,6 +1152,7 @@ async function start(mode) {
       }
       s.count(countAt, beat);
       startAt = countAt + 4 * beat;
+      if ($("keep-take").checked) s.captureTake(startAt, duration);
     } else {
       startAt = now + 0.08;
       if (mix) {
@@ -1151,27 +1224,31 @@ async function start(mode) {
       }
       if (mode !== "starting") mark(t, !hidden);
       if (t >= end) {
+        const recording = s.capture?.complete ? s.capture : null;
         finish();
         if (singing) {
           const noiseDb = room.length ? median(room) : -65;
-          showReview(
-            evaluate({
-              notes,
-              frames,
-              bpm: bpm(),
-              focus: takeStage,
-              shape: $("shape").value,
-              dynamicsOK: s.dynamicsOK,
-              levels:
-                levelProfile?.input === s.inputId ? levelProfile?.bands : null,
-              noiseDb,
-              duration,
-            }),
+          const review = evaluate({
+            notes,
             frames,
+            bpm: bpm(),
+            focus: takeStage,
+            shape: $("shape").value,
+            dynamicsOK: s.dynamicsOK,
+            levels:
+              levelProfile?.input === s.inputId ? levelProfile?.bands : null,
             noiseDb,
-            scheduled,
-            day,
+            duration,
+          });
+          showReview(review, frames, noiseDb, scheduled, day);
+          replay.offer(
+            recording,
+            phrase,
+            notes,
+            bpm(),
+            notes[review.noteIndex]?.beat,
           );
+          setDisplay(display);
         } else
           setMessage(
             "Ready when you are.",
@@ -1208,6 +1285,304 @@ $("stop").onclick = () => {
   finish();
   setMessage("Take stopped.", "Start again whenever you’re ready.");
 };
+const troubleKey = () => ".trouble." + score.pieceId + "/" + score.partId;
+let plan = null,
+  planTimer;
+const planNames = ["Recall", "Repair", "Sing the join"];
+function updatePlanClock() {
+  if (!plan) return;
+  const seconds = Math.max(0, Math.ceil((plan.until - Date.now()) / 1000));
+  $("plan-time").textContent = seconds
+    ? Math.floor(seconds / 60) +
+      ":" +
+      String(seconds % 60).padStart(2, "0") +
+      " remaining"
+    : "Five minutes complete";
+}
+function budgetTick() {
+  if (!plan || plan.pausedAt) return;
+  updatePlanClock();
+  if (session || replay.player || document.hidden) return;
+  const seconds = (plan.until - Date.now()) / 1000;
+  if (seconds <= 0) {
+    const completed = plan.step === 2 && plan.attempted;
+    endPlan(completed);
+    if (!completed)
+      setMessage(
+        "Five minutes complete.",
+        "Your review schedule and corrections are up to date.",
+      );
+    return;
+  }
+  if (!plan.attempted || plan.step === 2) return;
+  const reserve = Math.max(
+    70,
+    ((plan.context.endBeat - plan.context.startBeat + 4) * 60) / fullBpm() + 12,
+  );
+  if (
+    (plan.step === 0 && seconds <= 220) ||
+    (plan.step === 1 && seconds <= reserve)
+  ) {
+    plan.step++;
+    enterPlanStep();
+    setMessage(
+      plan.step === 1 ? "Time for the repair." : "Time to put it together.",
+      "Choose Sing to start this step.",
+    );
+  }
+}
+function planHeading() {
+  const names = [...planNames];
+  if (!plan.due) names[0] = "Start with a phrase";
+  $("plan-step").textContent =
+    "Step " + (plan.step + 1) + " of 3 · " + names[plan.step];
+  const bar = Math.floor(plan.beat / 4) + 1;
+  $("plan-help").textContent = [
+    plan.due
+      ? "Sing the due passage from memory at your chosen tempo."
+      : "No short passage is due. Sing this phrase to find today’s starting point.",
+    (plan.repeats >= 2
+      ? "A recurring correction"
+      : plan.repeats
+        ? "A recent correction"
+        : "Practice the entry") +
+      " in bar " +
+      bar +
+      ". Listen to the figure, then echo it.",
+    "Sing phrases " +
+      (plan.context.first + 1) +
+      "–" +
+      (plan.context.last + 1) +
+      " together. Carry bar " +
+      bar +
+      " into the longer passage from memory.",
+  ][plan.step];
+  $("plan-next").hidden = !plan.attempted;
+  $("plan-next").textContent = [
+    "Next · repair the figure",
+    "Next · sing the join",
+    "Finish practice",
+  ][plan.step];
+  updatePlanClock();
+}
+function enterPlanStep() {
+  drill = null;
+  plan.attempted = false;
+  if (plan.step === 0) {
+    index = plan.opening;
+  } else if (plan.step === 1) {
+    index = plan.spot;
+    const p = passages[index],
+      ns = getPassage(score, p, fullBpm());
+    const target = ns.findIndex((n) => n.beat === plan.beat);
+    drill = {
+      figure: repairFigure(ns, target, p),
+      stage: plan.stage,
+      step: "echo",
+    };
+  } else {
+    index = passages.findIndex(
+      (p) =>
+        p.first === plan.context.first &&
+        p.last === plan.context.last &&
+        p.startBeat === plan.context.startBeat &&
+        p.endBeat === plan.context.endBeat,
+    );
+    if (index < 0) {
+      index = passages.length;
+      passages.push(plan.context);
+      plan.extra = new Option(plan.context.title, index);
+      $("phrase").add(plan.extra);
+    }
+  }
+  reset();
+  planHeading();
+}
+function endPlan(completed) {
+  if (!plan) return;
+  if (session) finish();
+  clearInterval(planTimer);
+  const prior = plan;
+  plan = null;
+  if (prior.extra) {
+    passages.pop();
+    prior.extra.remove();
+  }
+  drill = null;
+  index = prior.previous;
+  $("short-plan").hidden = true;
+  $("short-start").hidden = false;
+  reset();
+  if (completed)
+    setMessage(
+      "Practice complete.",
+      "You worked on a phrase, a smaller figure, and its place in a longer passage.",
+    );
+}
+$("short-start").onclick = () => {
+  if (!score || session || plan) return;
+  const info = shortPlan(
+    score,
+    passages[index],
+    passages.map((passage, index) => ({
+      passage,
+      index,
+      due: scheduledDay(passage),
+    })),
+    load(troubleKey(), {}),
+    practiceDay(),
+    fullBpm(),
+  );
+  plan = { ...info, previous: index, step: 0, until: Date.now() + 300000 };
+  $("short-start").hidden = true;
+  $("short-plan").hidden = false;
+  planTimer = setInterval(budgetTick, 1000);
+  enterPlanStep();
+  start("sing");
+};
+$("plan-next").onclick = () => {
+  if (!plan?.attempted || session) return;
+  if (plan.step === 2) return endPlan(true);
+  plan.step++;
+  enterPlanStep();
+  start("sing");
+};
+$("plan-end").onclick = () => endPlan(false);
+
+async function startEntrance(hint = false) {
+  if (session || drill || plan) return;
+  studyInstead();
+  stopAudition();
+  replay.clear();
+  lastTake = null;
+  staff.clear("trouble");
+  setDisplay(display);
+  const n = notes[0],
+    cue = entranceWindow(n);
+  const beat = 60 / bpm();
+  const token = ++run;
+  let s;
+  try {
+    s = session = new Session();
+    const frames = [],
+      room = [];
+    let target = Infinity,
+      roomEnd = -Infinity;
+    controls(true);
+    $("action").hidden = $("join").hidden = true;
+    $("chart").style.visibility = $("lyrics").style.visibility = "hidden";
+    setMessage(
+      "Preparing the entrance…",
+      "Use headphones. Listen to the ensemble, then sing the first word.",
+    );
+    s.onLoss = () => {
+      if (token === run) {
+        finish();
+        setMessage(
+          "Microphone disconnected.",
+          "Reconnect and try the cue again.",
+        );
+      }
+    };
+    await Promise.all([
+      s.context.resume(),
+      ensemble.load(),
+      s.microphone((f) => {
+        if (f.time <= roomEnd) room.push(f.db);
+        const t = f.time - target;
+        if (t >= -(cue.endBeat - cue.startBeat) * beat && t <= 1.65)
+          frames.push({ ...f, time: t });
+      }),
+    ]);
+    if (token !== run) return;
+    const tracks = ensemble.tracks.filter((t) => t.id !== score.partId);
+    const mix = (s.cueMix = new EnsembleTake(s.context, tracks, cue, bpm()));
+    await Promise.all(tracks.map((t) => mix.select(t.id, true)));
+    if (token !== run) return;
+    roomEnd = s.context.currentTime + 0.48;
+    if (hint) s.tone(concertHz(n.midi), roomEnd + 0.08, 0.42);
+    const origin = roomEnd + (hint ? 0.85 : 0.08);
+    target = origin + (cue.endBeat - cue.startBeat) * beat;
+    const capturePhrase = {
+      startBeat: n.beat,
+      endBeat: Math.min(phrase.endBeat, n.beat + 2),
+    };
+    const responseSeconds =
+      (capturePhrase.endBeat - capturePhrase.startBeat) * beat;
+    if ($("keep-take").checked) s.captureTake(target, responseSeconds);
+    mix.start(origin);
+    setMessage(
+      hint ? "Hear the hint, then the ensemble." : "Listen for your entrance.",
+      "Sing “" +
+        n.lyric +
+        "” as the cue ends. Keep the pulse through the first word.",
+    );
+    const tick = () => {
+      if (token !== run) return;
+      if (
+        s.context.currentTime <
+        target + Math.max(1.75, responseSeconds + 0.25)
+      ) {
+        frameRequest = requestAnimationFrame(tick);
+        return;
+      }
+      const feedback = assessEntrance(
+        frames,
+        n,
+        bpm(),
+        room.length ? median(room) : -65,
+        s.context.outputLatency || 0,
+      );
+      const recording = s.capture?.complete ? s.capture : null;
+      finish();
+      if (feedback.kind === "retry") {
+        staff.problem(n.beat);
+        save(
+          troubleKey(),
+          updateTrouble(
+            load(troubleKey(), {}),
+            [n],
+            { ...feedback, noteIndex: 0 },
+            practiceDay(),
+          ),
+        );
+      }
+      replay.offer(
+        recording,
+        capturePhrase,
+        getPassage(score, capturePhrase, bpm()),
+        bpm(),
+        n.beat,
+      );
+      setDisplay(display);
+      setMessage(
+        feedback.title,
+        feedback.detail,
+        feedback.kind === "pass"
+          ? { text: "Sing the whole phrase", fn: () => start("sing") }
+          : {
+              text: "Hear a pitch hint and retry",
+              fn: () => startEntrance(true),
+            },
+      );
+    };
+    tick();
+  } catch (error) {
+    if (token !== run) return;
+    finish();
+    setMessage(
+      error.name === "NotAllowedError"
+        ? "Microphone access is off."
+        : "Entrance practice could not start.",
+      error.name === "NotAllowedError"
+        ? "Allow the microphone to check your entrance."
+        : error.message,
+      { text: "Retry the entrance", fn: () => startEntrance(hint) },
+    );
+  }
+}
+$("entrance").onclick = () => startEntrance();
+
 function choosePassage(next) {
   drill = null;
   if (next !== index && passages[next].unit === "chorus")
@@ -1226,9 +1601,15 @@ for (const b of focusButtons)
 for (const id of ["tempo", "guide", "shape"]) $(id).oninput = reset;
 document.addEventListener("visibilitychange", () => {
   if (!document.hidden) {
+    if (plan?.pausedAt) {
+      plan.until += Date.now() - plan.pausedAt;
+      plan.pausedAt = null;
+      updatePlanClock();
+    }
     refreshReviews();
     return;
   }
+  if (plan && !plan.pausedAt) plan.pausedAt = Date.now();
   stopAudition();
   if (session) {
     finish();
@@ -1274,7 +1655,10 @@ function refreshAtMidnight() {
 refreshAtMidnight();
 window.addEventListener("pagehide", () => {
   stopAudition();
-  session?.close();
+  replay.clear();
+  $("keep-take").checked = false;
+  if (plan) endPlan(false);
+  if (session) finish();
 });
 let resizeTimer;
 window.addEventListener("resize", () => {
