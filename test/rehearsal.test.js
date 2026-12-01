@@ -216,3 +216,21 @@ test("recall survives serialization, requires at-tempo unaided rhythm and two di
   assert.equal(history["tenor/12"].length, 2);
   assert.equal(concertHz(69), 440);
 });
+
+for (const part of ["soprano", "alto", "bass"]) {
+  test(`repair the second Hallelujah in the ${part} register and withhold judgment in silence`, () => {
+    const music = JSON.parse(readFileSync(new URL(
+      `../public/score/hallelujah-${part}.json`, import.meta.url,
+    )));
+    const custom = getPassage(music, music.phrases[0], 100);
+    const attempt = (opts) => take({ custom, opts });
+    expectResult(attempt({}), "rhythm", "pass");
+    const octave = attempt({ transpose: part === "bass" ? 1200 : -1200 });
+    expectResult(octave, "pitch", "retry");
+    assert.match(octave.title, /octave/);
+    const delayed = attempt({ shifts: { 4: 0.18 } });
+    expectResult(delayed, "rhythm", "retry");
+    assert.equal(delayed.noteIndex, 4);
+    assert.equal(attempt({ silent: true }).kind, "uncertain");
+  });
+}

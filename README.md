@@ -1,20 +1,20 @@
 # Handel It
 
-Learn the full tenor line of Handel’s *Hallelujah* from *Messiah*, one musical phrase at a time. Audio processing runs on the singer’s device. [Open the rehearsal room](https://aithnography.github.io/choirbench/)
+Learn the soprano, alto, tenor or bass line of Handel’s *Hallelujah* from *Messiah*, one musical phrase at a time. Audio processing runs on the singer’s device. [Open the rehearsal room](https://aithnography.github.io/choirbench/)
 
 ## Your first five minutes
 
-1. Choose **Opening Hallelujahs**, bars 4–5. The tenor staff opens with the lyrics under the notes. Tap the first note to hear the top-line F♯ at sounding pitch. Tap the quarter rest to see where to count the silence. Choose **Hear phrase** to follow the written notes in time.
+1. Choose your **Voice part**. For this example, choose **Tenor**, then **Opening Hallelujahs**, bars 4–5. The tenor staff opens with the lyrics under the notes. Tap the first note to hear the top-line F♯ at sounding pitch. Tap the quarter rest to see where to count the silence. Choose **Hear phrase** to follow the written notes in time.
 2. Choose **Sing phrase**. Stay quiet for the room check, take the starting pitch, then sing after four clicks. In **Pitch**, watch the center of a held vowel and read the single correction after the phrase.
 3. Once the pitches settle, choose **Rhythm**. Keep the same tempo. Give each “le”, “lu”, and “jah” its own entry. Choose **Practice this figure** after a missed entrance, or select a written note and choose **Practice around this note**. Echo the short model at a slower tempo, sing the figure from memory at your original tempo, then return to the whole phrase.
 4. Choose **Dynamics → Written score**. Select **Set my p, f, ff** and sing the three levels comfortably at the same pitch and mic distance. The opening is forte. In bar 33, sing the marked piano on “The kingdom of this world.” If the music moves beyond your calibrated register, the app offers another reference pitch. Select a dynamic on the staff to read its meaning.
 5. Return two days after a whole-phrase rhythm or dynamics pass. **Review from memory** gives you the starting pitch and four clicks at your selected tempo and covers the staff and lyrics. A successful return brings that phrase back a week later. **Study with score** opens the music and offers the review again tomorrow. A successful hidden rhythm or dynamics take at 120 BPM or faster also earns a recall mark on up to two distinct days.
 
-The score contains all 387 tenor attacks in 94 bars, with 29 individually selectable practice phrases, the English underlay, and a printable tenor part. Source pitches sound in the tenor register, D3–A4 at A4 = 440 Hz. The edition's MIDI tempo is 120 BPM. The initial practice tempo is 88 BPM. [Score and provenance](public/score/SOURCE.md)
+All four parts cover bars 1–94, with English underlay and a printable marked part. Soprano spans D4–A5 (29 phrases), alto G3–D5 (30), tenor D3–A4 (29), and bass G2–D4 (32). Select a voice or share a link with `?part=soprano`, `alto`, `tenor` or `bass`. The original address remembers the last voice and defaults to tenor on a new device. The edition's MIDI tempo is 120 BPM. The initial practice tempo is 88 BPM. [Score and provenance](public/score/SOURCE.md)
 
 After a successful take, choose **Join phrases** to sing the transition into the next part of the music. Build from neighboring pairs to a musical section, a longer run, and the **Whole chorus**. Every size is also available directly under **Practice passage**. The full movement starts at 120 BPM, gives the first three bars to the orchestra, and runs through the final fermata. You can change its tempo. The staff follows the complete run, and each passage size keeps its own recall history.
 
-For a warm-up, open **Vocal exercises**. The guided set models a steady vowel, upward and downward glides, and five separately breathed scale notes in a comfortable key. You can also choose just one exercise. [Exercise player](https://aithnography.github.io/choirbench/exercises.html) · [What the singer studies measured](docs/vocal-exercises.md)
+For the tenor warm-up, open **Vocal exercises**. The guided set models a steady vowel, upward and downward glides, and five separately breathed scale notes in a comfortable key. You can also choose just one exercise. [Exercise player](https://aithnography.github.io/choirbench/exercises.html) · [What the singer studies measured](docs/vocal-exercises.md)
 
 ## Three ways to practice
 
@@ -24,7 +24,7 @@ For a warm-up, open **Vocal exercises**. The guided set models a steady vowel, u
 
 ## Sing with the ensemble
 
-Open **Backing tracks** and **Play mix**. Start with tenor alone, add the alto to hear an entrance against another voice, then choose **Everyone except tenor** and supply the missing line yourself. Each of the four choir parts and eight orchestral parts has its own switch. A part joins on the current beat even if you turn it on halfway through a held note. The selected tempo applies to every part. **Sing phrase** and **Review from memory** use the microphone with the backing silent.
+Open **Backing tracks** and **Play mix**. Start with your line alone, add another singer to hear the counterpoint, then choose **Everyone except** your voice and supply the missing line yourself. Each of the four choir parts and eight orchestral parts has its own switch. A part joins on the current beat even if you turn it on halfway through a held note. The selected tempo applies to every part. **Sing phrase** and **Review from memory** use the microphone with the backing silent.
 
 The choir layers use recordings of human singers on “ah.” To hear the English text in context, choose **Hear this phrase in concert** for an excerpt from the MIT Concert Choir’s performance at William C. Cutter’s tempo. [Choir samples](public/ensemble/voices/SOURCE.md) · [Orchestral samples](public/ensemble/instruments/SOURCE.md) · [Concert recording](public/ensemble/performance/SOURCE.md)
 
@@ -33,7 +33,7 @@ The choir layers use recordings of human singers on “ah.” To hear the Englis
 - Rust compiled to SIMD WebAssembly runs a YIN-derived periodicity estimator in a Web Audio AudioWorklet. At 48 kHz the acoustic window is about 43 ms. The analyzer emits a timestamped observation every 10 ms. Reference tones and count-ins use the audio clock.
 - The singer gets one priority correction per take. Pitch comes first. Rhythm adds relative entrance, release and rest checks. Dynamics compares written levels with your own vocal references when the browser confirms that mic processing is off. Optional held-vowel exercises teach a steady tone, crescendo, or taper. Live visual cues can be hidden.
 - Everything is static. Microphone audio stays on the device. Optional bar replay keeps the most recent take in tab memory. The browser saves rehearsal settings, review dates, marks, and written note positions for recurring corrections.
-- The score and audio engine are independent. The app coaches tenor. Soprano, alto and bass are available as accompaniment. Each future learning part needs its own underlay, notated excerpts, phrase boundaries and validated scoring range. [Design, pedagogy, thresholds and next-part plan](docs/design.md)
+- Each part supplies its own notes, engraved staff, phrase boundaries, markings and rehearsal history. Changing voice ends the current take or playback. [Design and scoring thresholds](docs/design.md)
 
 ## Run locally
 
@@ -58,7 +58,7 @@ npm run test:browser
 
 For WebKit, run `npx playwright install webkit` and `npm run test:browser -- --browser=webkit`. Set `CHOIRBENCH_URL` to test a deployed copy. To use an installed Chromium browser, set `CHROME_BIN` to its executable. To rebuild the shipped detector, install Rust with rustup, then run `sh scripts/build-dsp.sh`. The toolchain and target are pinned in `rust-toolchain.toml`. To regenerate the score data, run `uv run scripts/import-score.py`. To engrave the staves from the original notation, run `uv run scripts/engrave-staves.py`.
 
-The tests run synthesized singer audio through the shipped detector. The browser journeys drive actual controls and route independent PCM through a MediaStream and the production AudioWorklet. A separate evaluation uses recorded tenors and independently corrected annotations. [Measured results](docs/validation.md) · [Recorded-voice evaluation and reproduction](docs/voice-evaluation.md)
+The tests run synthesized singer audio through the shipped detector. The browser journeys drive actual controls and route independent PCM through a MediaStream and the production AudioWorklet. A separate evaluation uses recordings and independently corrected annotations for all four voice types. [Measured results](docs/validation.md) · [Recorded-voice evaluation and reproduction](docs/voice-evaluation.md)
 
 ## License
 

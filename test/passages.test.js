@@ -64,32 +64,37 @@ test("each rehearsal phrase grows through contiguous musical units into the exac
   }
 });
 
-test("correctly sing the full 188-second movement, then catch a late error and a partial take", () => {
-  const bpm = 120,
-    rate = 24000;
-  const notes = getPassage(score, whole, bpm);
-  const duration = 188;
-  const samples = sing(notes, duration, rate);
-  const module = new WebAssembly.Module(
-    readFileSync(new URL("../public/audio/detector.wasm", import.meta.url)),
-  );
-  const analyzer = new Analyzer(new WebAssembly.Instance(module), rate);
-  const frames = [];
-  analyzer.push(samples, (f) => frames.push({ ...f, time: f.time - 0.45 }));
-  const assess = (captured) =>
-    evaluate({ notes, frames: captured, bpm, focus: "rhythm", duration });
-  assert.equal(assess(frames).kind, "pass");
-  const premature = frames.map((f) =>
-    f.time >= 1 && f.time < 1.6 ? { ...f, hz: 370, db: -18, confidence: 1 } : f,
-  );
-  assert.match(assess(premature).title, /opening rest/);
-  const final = notes.at(-1);
-  const sharp = frames.map((f) =>
-    f.time >= final.start ? { ...f, hz: f.hz * 2 ** (1 / 12) } : f,
-  );
-  const problem = assess(sharp);
-  assert.equal(problem.noteIndex, 386);
-  assert.equal(problem.stage, "pitch");
-  assert.match(problem.detail, /bar 94/);
-  assert.notEqual(assess(frames.filter((f) => f.time < 40)).kind, "pass");
-});
+for (const part of ["soprano", "alto", "tenor", "bass"]) {
+  test(`sing the full 188-second ${part} line, catch a late error and reject a partial take`, () => {
+    const music = JSON.parse(readFileSync(new URL(
+      `../public/score/hallelujah-${part}.json`, import.meta.url,
+    )));
+    const bpm = 120,
+      rate = 24000;
+    const notes = getPassage(music, practicePassages(music).at(-1), bpm);
+    const duration = 188;
+    const samples = sing(notes, duration, rate);
+    const module = new WebAssembly.Module(
+      readFileSync(new URL("../public/audio/detector.wasm", import.meta.url)),
+    );
+    const analyzer = new Analyzer(new WebAssembly.Instance(module), rate);
+    const frames = [];
+    analyzer.push(samples, (f) => frames.push({ ...f, time: f.time - 0.45 }));
+    const assess = (captured) =>
+      evaluate({ notes, frames: captured, bpm, focus: "rhythm", duration });
+    assert.equal(assess(frames).kind, "pass");
+    const premature = frames.map((f) =>
+      f.time >= 1 && f.time < 1.6 ? { ...f, hz: 370, db: -18, confidence: 1 } : f,
+    );
+    assert.match(assess(premature).title, /opening rest/);
+    const final = notes.at(-1);
+    const sharp = frames.map((f) =>
+      f.time >= final.start ? { ...f, hz: f.hz * 2 ** (1 / 12) } : f,
+    );
+    const problem = assess(sharp);
+    assert.equal(problem.noteIndex, music.notes.length - 1);
+    assert.equal(problem.stage, "pitch");
+    assert.match(problem.detail, /bar 94/);
+    assert.notEqual(assess(frames.filter((f) => f.time < 40)).kind, "pass");
+  });
+}

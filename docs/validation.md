@@ -1,6 +1,6 @@
 # What was tested
 
-## Score and singer journeys
+## Original tenor score and singer journeys
 
 - All 387 tenor attacks, sounding pitches and lengths were matched to a separate reading of the public-domain LilyPond engraving. The importer pins its source hash. Automated tests verify the opening after three bars of rest, ties, melismas, repeated notes, English underlay, phrase coverage and the final fermata.
 - All 29 in-app staff excerpts are checked against the part. They contain 391 written noteheads for 387 sounded notes, including the four tied continuations, and 372 lyric syllables. Browser journeys check that the opening top-line F♯ sounds at concert tenor pitch, a quarter rest counts one beat, the key signature explains F♯ and C♯, and the tied “Kings” gets two written heads.
@@ -46,3 +46,12 @@ To reproduce the scalar comparison, build the same crate with `RUSTFLAGS="-C tar
 ## Singer and device validation still needed
 
 A useful field test would pair a tenor and a choir director for a session. Independently label a clean take and common mistakes on the opening, the short sixteenths, the tied “Kings”, and the closing fermata. Repeat with a phone’s built-in mic and wired headphones. Measure singer-to-screen latency with an external audio/display reference and compare the app’s first correction to the director’s judgment. Count false praise, false correction, and abstention separately. Try the same passage without cues the following day to measure retention. These checks need consenting singers and actual hardware. The present tests establish signal and software behavior, with limited recorded-voice evidence for rhythm and no singer-rated dynamics validation.
+
+
+## SATB release on Mac Studio
+
+The independent notation parser verified all 1,477 pitch/onset/duration triples and their lyric placement. Visual checks used the published Mutopia parts and Prout print, and covered all nine pages of the three new marked PDFs. The desktop and 390 CSS-pixel layouts displayed the soprano ledger-line A5 with English underlay and the forte entrance. The narrow staff scrolls inside its own viewport.
+
+Chromium and WebKit journeys use the production AudioWorklet and MediaStream. New journeys sing the soprano entry in bar 48, the alto King of Kings at bar 51 and the bass proclamation at bar 17. They continue through joined and whole-movement notation, change to eleven accompanying tracks, switch away during playback, restore the original tenor settings and reload independent recall histories. Another journey changes voice during microphone startup. Both browsers passed all 30 journeys. Synthetic 188-second performances of all four parts passed rhythm grading and caught a wrong final chord tone and a partial take. No physical mic, loudspeaker or device-latency calibration was used.
+
+The Studio pack of synthetic notes includes bass G2 and soprano A5. The released WASM at 48 kHz gave 100% coverage, 4.11 cents 95th-percentile absolute pitch error, 50 ms first voiced output and a 43.46 ms analysis window. Analysis-quantum p99 was 0.0061 ms, worst quantum 0.1514 ms on the combined release. [Independent recorded-voice measurements](voice-evaluation.md)

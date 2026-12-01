@@ -1,4 +1,4 @@
-# Pitch and rhythm on recorded tenors
+# Pitch and rhythm on recorded singers
 
 The optional evaluation uses four complete individual microphone tracks of the Anton Bruckner Choir of Barcelona, totaling 538 seconds. Tenor 1 sings the traditional Catalan *El Rossinyol*, tenors 2 and 4 sing Francisco Guerrero’s *Niño Dios d'Amor Herido*, and tenor 3 sings Anton Bruckner’s *Locus Iste*. These recordings include consonants, transitions, rests and sustained vowels. Four tenors sang together on individual microphones. Some neighboring singers are audible. This makes the silence results particularly relevant to practicing near another singer.
 
@@ -79,3 +79,15 @@ Candidate detection and musical grading have different error costs. Two candidat
 The first experiment improved raw F1 but overlooked entrances the phrase scorer needed. The second preserved phrase outcomes yet lost a matched attack on its held-out singer. The fourth singer sang a piece already represented by tenor 2. Neither held-out session measures independent choir sites or independent section annotations.
 
 The released change affects the interpretation of a candidate at a written repeated pitch. A new syllable requires either a voicing gap or a dip and recovery in microphone level near the candidate. A same-pitch continuation on one vowel can stay connected. In a controlled test, the baseline passed one sustained A3 as four repeated *Hallelujah* syllables when the pitch oscillated ±82 cents at 4.5, 5.4 or 6.5 Hz. The revised scorer abstains in all three cases and accepts a continuously voiced test with three separate consonant-shaped level dips. Some genuine syllable changes produce little acoustic evidence in these two measurements. [Study of sung note boundaries and phoneme transitions](https://aclanthology.org/2021.nlp4musa-1.4/)
+
+## Soprano, alto and bass on the released detector
+
+Run `node scripts/voice-eval.mjs /path/to/research-cache --new-parts` for the three *El Rossinyol* individual recordings. Each singer has a separate corrected pitch contour and the corresponding section’s note annotations. Audio and annotations remain outside the release under the dataset’s research license.
+
+| Singer | Seconds | Voiced coverage | Within 25 cents | Within 50 cents | Median absolute cents | False voiced | Onset precision / recall (80 ms) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Soprano 1 | 135.70 | 96.98% | 96.72% | 96.90% | 1.24 | 9.98% | 54.84% / 92.97% |
+| Alto 1 | 135.37 | 97.87% | 96.48% | 96.91% | 1.05 | 5.20% | 60.23% / 92.98% |
+| Bass 1 | 136.19 | 95.79% | 95.26% | 95.58% | 1.12 | 1.51% | 52.90% / 78.85% |
+
+Unmodified five-note windows passed rhythm in 19/25 soprano, 10/22 alto and 5/20 bass trials. Among those accepted windows, all 34 injected semitone changes were localized. Injected timing changes were localized in 14/19, 8/10 and 2/5 respectively. Three soprano, one alto and two bass timing changes passed undetected. Pitch estimates tracked these singers well. Section-onset agreement and rhythm verdicts were substantially weaker. These measurements cover one recorded singer per new part, on different repertoire from Handel. The annotated recordings remain separate from the repeatable synthesized Handel browser journeys.
