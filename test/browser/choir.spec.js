@@ -2,6 +2,7 @@ import { test, expect } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { sing } from "../singer.js";
 import { getPassage, concertHz } from "../../public/practice.js";
+import { practicePassages } from "../../public/passages.js";
 const score = JSON.parse(
   readFileSync(
     new URL("../../public/score/hallelujah-tenor.json", import.meta.url),
@@ -80,6 +81,7 @@ async function instrument(page, { deny = false, agc = false } = {}) {
         if (deny)
           throw new DOMException("Permission denied", "NotAllowedError");
         streamOut = ac.createMediaStreamDestination();
+        window.singIntoFixture?.(ac, streamOut);
         const track = streamOut.stream.getAudioTracks()[0];
         track.getSettings = () => ({
           autoGainControl: agc,
@@ -131,6 +133,64 @@ async function verdict(page, re) {
     ),
   ).toBe(true);
 }
+test("join two Hallelujahs, turn the engraved page at the seam, and open the larger section", async ({
+  page,
+}) => {
+  await instrument(page);
+  await setupSinger(page);
+  await page.getByRole("button", { name: "Rhythm", exact: true }).click();
+  await page.locator("#guide").selectOption("off");
+  await page.locator("#sing").click();
+  await verdict(page, /entrances and holds/);
+  await expect(page.locator("#progress")).toHaveText("One recall day");
+  await page
+    .getByRole("button", { name: "Join phrases 1–2", exact: true })
+    .click();
+  await expect(page.locator("#position")).toHaveText("Phrases 1–2 of 29");
+  await expect(page.locator("#progress")).toHaveText("No recall marks yet");
+  await page.locator("#guide").selectOption("on");
+  await expect(page.locator("#staff > svg")).toHaveCount(2);
+  const notes = getPassage(score, { startBeat: 12, endBeat: 27 }, 120);
+  await feedSinger(page, notes, 7.5, 120);
+  await page.locator("#sing").click();
+  await expect(
+    page.locator("#staff > svg").nth(1).locator(".sounding"),
+  ).not.toHaveCount(0, { timeout: 14500 });
+  await verdict(page, /entrances and holds/);
+  await page
+    .getByRole("button", { name: "Join phrases 1–3", exact: true })
+    .click();
+  await expect(page.locator("#staff > svg")).toHaveCount(3);
+  await expect(page.locator("#progress")).toHaveText("No recall marks yet");
+});
+test("sing all 94 bars at concert tempo from the opening rest to the final fermata", async ({
+  page,
+}) => {
+  test.setTimeout(255000);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await instrument(page);
+  await page.locator("#phrase").selectOption({ label: "Whole chorus" });
+  await expect(page.locator("#tempo-out")).toHaveText("120 BPM");
+  await page.getByRole("button", { name: "Rhythm", exact: true }).click();
+  await expect(page.locator("#staff > svg")).toHaveCount(29);
+  await expect(page.locator("#staff .notehead")).toHaveCount(391);
+  const whole = practicePassages(score).at(-1);
+  await feedSinger(page, getPassage(score, whole, 120), 188, 120);
+  await page.locator("#sing").click();
+  await expect(page.locator('#staff [data-written-beat="0"]')).toHaveClass(
+    /sounding/,
+    { timeout: 13000 },
+  );
+  await expect(
+    page.locator("#staff > svg").last().locator(".sounding"),
+  ).not.toHaveCount(0, { timeout: 205000 });
+  expect(
+    await page.locator("#staff").evaluate((el) => el.scrollTop),
+  ).toBeGreaterThan(0);
+  await verdict(page, /sang the whole chorus at 120 BPM/);
+  await expect(page.locator("#detail")).toContainText("All 29 phrases");
+  await expect(page.locator("#join")).toBeHidden();
+});
 test("listen through the opening, correct a sharp entrance, then recover at a slower tempo", async ({
   page,
 }) => {
@@ -426,4 +486,63 @@ test("leave a selected-note drill during the model and resume the full score", a
   ).toBe(true);
   await expect(page.locator("#staff .outside")).toHaveCount(0);
   await expect(page.locator("#progress")).toHaveText("No recall marks yet");
+});
+
+test("sing the printed forte, then soften for the printed piano at The kingdom of this world", async ({
+  page,
+}) => {
+  await instrument(page);
+  test.setTimeout(100000);
+  async function prepareReference(hz) {
+    await page.evaluate((hz) => {
+      window.singIntoFixture = (context, input) => {
+        delete window.singIntoFixture;
+        const observer = new MutationObserver(() => {
+          const mark = /^Sing (p|ff|f) ·/.exec(
+            document.querySelector("#verdict").textContent,
+          )?.[1];
+          if (!mark) return;
+          const voice = new OscillatorNode(context, { frequency: hz });
+          const level = new GainNode(context, {
+            gain: { p: 0.032, f: 0.13, ff: 0.255 }[mark],
+          });
+          voice.connect(level).connect(input);
+          voice.start();
+          voice.stop(context.currentTime + 1.8);
+          if (mark === "ff") observer.disconnect();
+        });
+        observer.observe(document.querySelector("#verdict"), {
+          childList: true,
+        });
+      };
+    }, hz);
+  }
+  await prepareReference(329.63);
+  await page.getByRole("button", { name: "Dynamics", exact: true }).click();
+  await expect(page.locator("#shape")).toHaveValue("score");
+  await page.locator("#staff .dynam").first().click();
+  await expect(page.locator("#note-detail")).toContainText("forte");
+  await page.locator("#set-levels").click();
+  await expect(page.locator("#verdict")).toHaveText(
+    "Your dynamic levels are ready.",
+    { timeout: 14000 },
+  );
+  await setupSinger(page, { bpm: 120, opts: { gain: 0.2 } });
+  await page.locator("#sing").click();
+  await verdict(page, /matched the written dynamics/);
+  await setupSinger(page, { index: 10, bpm: 120, opts: { gain: 0.2 } });
+  await expect(page.locator('#staff [data-dynamic="p"]').first()).toBeVisible();
+  await page.locator("#sing").click();
+  await verdict(page, /Add a reference in this register/);
+  await prepareReference(220);
+  await page.getByRole("button", { name: /Set levels near/ }).click();
+  await expect(page.locator("#verdict")).toHaveText(
+    "Your dynamic levels are ready.",
+    { timeout: 14000 },
+  );
+  await page.locator("#sing").click();
+  await verdict(page, /Bring out the written p/);
+  await setupSinger(page, { index: 10, bpm: 120, opts: { gain: 0.053 } });
+  await page.locator("#sing").click();
+  await verdict(page, /matched the written dynamics/);
 });

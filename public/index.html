@@ -13,7 +13,7 @@
       <div class="wrap top">
         <a class="brand" href="./"
           ><img src="./mark.svg" alt="" width="32" height="32" />Choirbench</a
-        ><span>Tenor rehearsal</span>
+        ><a class="nav-link" href="./exercises.html">Vocal exercises</a>
       </div>
     </header>
     <main class="wrap">
@@ -24,7 +24,10 @@
         </div>
         <div class="part">
           <strong>Tenor</strong
-          ><a href="./score/hallelujah-tenor.pdf" target="_blank" rel="noopener"
+          ><a
+            href="./score/hallelujah-tenor-marked.pdf"
+            target="_blank"
+            rel="noopener"
             >Open sheet music ↗</a
           >
         </div>
@@ -41,14 +44,14 @@
       <section class="desk" aria-label="Practice passage">
         <div class="passage">
           <div>
-            <label for="phrase">Practice phrase</label
+            <label for="phrase">Practice passage</label
             ><select id="phrase" disabled>
               <option>Loading score…</option>
             </select>
           </div>
           <div class="paging">
-            <button id="prev" aria-label="Previous phrase">‹</button
-            ><button id="next" aria-label="Next phrase">›</button>
+            <button id="prev" aria-label="Previous passage">‹</button
+            ><button id="next" aria-label="Next passage">›</button>
           </div>
         </div>
         <div class="paper">
@@ -169,12 +172,14 @@
           </select>
         </div>
         <div id="shape-wrap" hidden>
-          <label for="shape">Held-note exercise</label
+          <label for="shape">Dynamics target</label
           ><select id="shape">
-            <option value="steady">Keep steady</option>
-            <option value="grow">Grow</option>
-            <option value="taper">Taper</option>
+            <option value="score">Written score</option>
+            <option value="steady">Exercise · Keep steady</option>
+            <option value="grow">Exercise · Grow</option>
+            <option value="taper">Exercise · Taper</option>
           </select>
+          <button id="set-levels" hidden>Set my p, f, ff</button>
         </div>
       </section>
       <section class="feedback" aria-label="Take feedback">
@@ -191,6 +196,7 @@
           <span id="readout"></span>
         </div>
         <button id="action" hidden></button>
+        <button id="join" hidden></button>
       </section>
       <details>
         <summary>How the rehearsal works</summary>
@@ -209,9 +215,11 @@
         </p>
         <p>
           Start with pitch. Rhythm adds entrances, holds, and rests, measured
-          against your own pulse. Dynamics adds a steady, growing, or tapering
-          vowel on the indicated held note. These are practice choices. Input
-          processing must be off to assess level changes.
+          against your own pulse. Dynamics follows the printed p, f and ff in
+          Prout’s Novello tenor part. Sing three comfortable reference levels at
+          a fixed mic distance before a graded dynamics take. If you move the
+          microphone, set your levels again. Steady, grow and taper are optional
+          held-vowel exercises.
         </p>
         <p>
           For a recall mark, hide the cues and pass rhythm or dynamics at 120

@@ -1,3 +1,5 @@
+import { writtenReview } from "./dynamics.js";
+
 export const concertHz = (midi) => 440 * 2 ** ((midi - 69) / 12);
 export const noteName = (midi) =>
   ["C", "C♯", "D", "E♭", "E", "F", "F♯", "G", "G♯", "A", "B♭", "B"][midi % 12] +
@@ -21,6 +23,18 @@ export function getPassage(score, phrase, bpm) {
       start: (n.beat - phrase.startBeat) * seconds,
       length: n.duration * seconds,
     }));
+}
+
+export function soundingNoteIndex(notes, time) {
+  let lo = 0,
+    hi = notes.length;
+  while (lo < hi) {
+    const mid = (lo + hi) >>> 1;
+    if (notes[mid].start <= time) lo = mid + 1;
+    else hi = mid;
+  }
+  const n = notes[lo - 1];
+  return n && time < n.start + n.length ? lo - 1 : -1;
 }
 
 // Work on a short musical figure, keeping a pickup or preceding rest audible.
@@ -83,6 +97,35 @@ export function repairFigure(notes, index, phrase) {
 function voiced(frame, floor) {
   return frame.hz > 0 && frame.confidence >= 0.85 && frame.db >= floor;
 }
+// Observations are in audio-clock order. A note only needs its own samples,
+// even when the capture is several minutes long.
+function frameWindow(frames, from, to) {
+  let low = 0,
+    high = frames.length;
+  while (low < high) {
+    const mid = (low + high) >>> 1;
+    if (frames[mid].time < from) low = mid + 1;
+    else high = mid;
+  }
+  let end = low;
+  while (end < frames.length && frames[end].time <= to) end++;
+  return frames.slice(low, end);
+}
+
+function sangDuringRest(good, from, to, allowedSeconds) {
+  const inRest = frameWindow(good, from, to);
+  if (inRest.length * 0.01 > allowedSeconds) return true;
+  // A clearly sustained entry within several empty bars is significant even
+  // when it occupies only a small fraction of the entire orchestral rest.
+  if (to - from < 1) return false;
+  let first;
+  for (let i = 0; i < inRest.length; i++) {
+    if (i === 0 || inRest[i].time - inRest[i - 1].time > 0.035)
+      first = inRest[i].time;
+    if (inRest[i].time - first >= 0.42) return true;
+  }
+  return false;
+}
 // Find acoustic evidence before inspecting score timings. Voiced consonants can
 // separate repeated syllables by an energy dip without interrupting periodicity.
 export function findAttacks(frames, floor) {
@@ -138,51 +181,42 @@ export function findAttacks(frames, floor) {
   return attacks;
 }
 
-// Ordered alignment allows omissions and extra articulations without shifting every later note.
+// Pairing a plausible attack replaces the cost of one omission (1) and one
+// extra attack (0.55). Find the highest-saving time-ordered sequence. The
+// prefix tree stores only candidate pairs near the predicted beat, so a full
+// movement does not allocate the dense notes × attacks matrix for each offset.
 function match(notes, attacks, offset, tolerance) {
-  const cols = attacks.length + 1;
-  const costs = new Float64Array((notes.length + 1) * cols);
-  const moves = new Uint8Array(costs.length);
-  for (let i = 1; i <= notes.length; i++) {
-    costs[i * cols] = i;
-    moves[i * cols] = 1;
-  }
-  for (let j = 1; j < cols; j++) {
-    costs[j] = j * 0.55;
-    moves[j] = 2;
-  }
-  for (let i = 1; i <= notes.length; i++) {
-    for (let j = 1; j < cols; j++) {
-      const k = i * cols + j;
-      const delta = Math.abs(attacks[j - 1] - notes[i - 1].start - offset);
-      let best = costs[k - cols] + 1,
-        move = 1;
-      if (costs[k - 1] + 0.55 < best) {
-        best = costs[k - 1] + 0.55;
-        move = 2;
-      }
-      const paired = costs[k - cols - 1] + delta / tolerance;
-      if (delta < tolerance * 1.5 && paired <= best) {
-        best = paired;
-        move = 3;
-      }
-      costs[k] = best;
-      moves[k] = move;
+  const tree = new Array(attacks.length + 1);
+  const empty = { saving: 0 };
+  const bestBefore = (end) => {
+    let best = empty;
+    for (let k = end; k > 0; k -= k & -k)
+      if (tree[k] && tree[k].saving > best.saving) best = tree[k];
+    return best;
+  };
+  let first = 0;
+  for (let i = 0; i < notes.length; i++) {
+    const target = notes[i].start + offset;
+    while (first < attacks.length && attacks[first] <= target - 1.5 * tolerance)
+      first++;
+    // Reverse order keeps two attacks on this same note from pairing together.
+    let end = first;
+    while (end < attacks.length && attacks[end] < target + 1.5 * tolerance)
+      end++;
+    for (let j = end - 1; j >= first; j--) {
+      const prev = bestBefore(j);
+      const saving =
+        prev.saving + 1.55 - Math.abs(attacks[j] - target) / tolerance;
+      const pair = { saving, prev, note: i, time: attacks[j] };
+      for (let k = j + 1; k < tree.length; k += k & -k)
+        if (!tree[k] || saving >= tree[k].saving) tree[k] = pair;
     }
   }
+  const best = bestBefore(attacks.length);
   const times = Array(notes.length).fill(null);
-  let i = notes.length,
-    j = attacks.length;
-  while (i || j) {
-    const m = moves[i * cols + j];
-    if (m === 3) {
-      times[i - 1] = attacks[j - 1];
-      i--;
-      j--;
-    } else if (m === 1) i--;
-    else j--;
-  }
-  return { cost: costs.at(-1), times };
+  for (let pair = best; pair.prev; pair = pair.prev)
+    times[pair.note] = pair.time;
+  return { cost: notes.length + 0.55 * attacks.length - best.saving, times };
 }
 function aligned(notes, attacks, beat) {
   const tolerance = Math.min(0.19, 0.29 * beat);
@@ -219,6 +253,7 @@ export function evaluate({
   bpm,
   focus = "pitch",
   shape = "steady",
+  levels,
   dynamicsOK = true,
   noiseDb = -65,
   duration,
@@ -247,6 +282,7 @@ export function evaluate({
     beat,
     focus,
     shape,
+    levels,
     dynamicsOK,
     duration,
     offset,
@@ -258,7 +294,7 @@ export function evaluate({
 // A change of pitch alone cannot establish a second syllable on the same
 // written note. Look for a new voiced entrance or a consonant-shaped level dip.
 function hasNewSyllable(good, time) {
-  const local = good.filter((f) => Math.abs(f.time - time) <= 0.13);
+  const local = frameWindow(good, time - 0.13, time + 0.13);
   for (let i = 0; i < local.length; i++) {
     const current = local[i];
     if (Math.abs(current.time - time) > 0.045) continue;
@@ -285,6 +321,7 @@ function assessNotes({
   beat,
   focus,
   shape,
+  levels,
   dynamicsOK,
   duration,
   offset,
@@ -295,7 +332,7 @@ function assessNotes({
     const next = times[i + 1] ?? Infinity;
     const from = start + Math.min(0.055, n.length * 0.2);
     const to = Math.min(start + n.length * 0.88, next - 0.015);
-    const segment = good.filter((f) => f.time >= from && f.time <= to);
+    const segment = frameWindow(good, from, to);
     const coverage = Math.min(
       1,
       (segment.length * 0.01) / Math.max(0.01, to - from),
@@ -407,10 +444,12 @@ function assessNotes({
   if (notes[0].start > 0.23) {
     const until = notes[0].start + offset - 0.075;
     if (
-      good.filter((f) => f.time >= Math.max(0, offset + 0.05) && f.time < until)
-        .length *
-        0.01 >
-      notes[0].start * 0.45
+      sangDuringRest(
+        good,
+        Math.max(0, offset + 0.05),
+        until,
+        notes[0].start * 0.45,
+      )
     )
       return result(
         "rhythm",
@@ -423,9 +462,7 @@ function assessNotes({
   for (const { n, i, start } of checks) {
     const end = start + n.length;
     if (n.length > 0.65) {
-      const inside = good.filter(
-        (f) => f.time >= start + 0.1 && f.time < end - 0.08,
-      );
+      const inside = frameWindow(good, start + 0.1, end - 0.08);
       if (
         inside.some(
           (f, j) =>
@@ -450,11 +487,8 @@ function assessNotes({
     if (
       !n.fermata &&
       n.length > 0.48 &&
-      !good.some(
-        (f) =>
-          f.time >= end - Math.max(0.13, n.length * 0.2) &&
-          f.time <= releaseLimit,
-      )
+      !frameWindow(good, end - Math.max(0.13, n.length * 0.2), releaseLimit)
+        .length
     )
       return result(
         "rhythm",
@@ -466,11 +500,7 @@ function assessNotes({
     if (next !== undefined && next - n.start - n.length > 0.23 && !n.fermata) {
       const from = end + 0.095,
         to = next + offset - 0.07;
-      if (
-        to > from &&
-        good.filter((f) => f.time >= from && f.time <= to).length * 0.01 >
-          (to - from) * 0.42
-      )
+      if (to > from && sangDuringRest(good, from, to, (to - from) * 0.42))
         return result(
           "rhythm",
           "retry",
@@ -494,6 +524,7 @@ function assessNotes({
       "This mic can’t verify dynamics.",
       "Use an input with automatic gain and noise suppression disabled.",
     );
+  if (shape === "score") return writtenReview(checks, levels);
   const target = dynamicsNote(notes);
   const { n, segment, i } = checks.find((c) => c.n === target);
   if (n.length < 0.48 || segment.length < 20)

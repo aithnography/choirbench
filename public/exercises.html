@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#172e25" />
+    <title>Vocal exercises · Choirbench</title>
+    <link rel="icon" href="./mark.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="./style.css" />
+    <link rel="stylesheet" href="./exercises.css" />
+  </head>
+  <body>
+    <header>
+      <div class="wrap top">
+        <a class="brand" href="./"
+          ><img src="./mark.svg" alt="" width="32" height="32" />Choirbench</a
+        >
+        <a class="nav-link" href="./">Back to Hallelujah</a>
+      </div>
+    </header>
+    <main class="wrap exercise-page">
+      <div class="intro">
+        <p class="eyebrow">Tenor practice</p>
+        <h1>Vocal exercises</h1>
+        <p>
+          Choose one exercise or the full set of eight turns. Listen, then echo
+          each model at an easy pitch and volume. Release early if you need a
+          breath. Stop if singing hurts or feels strained.
+        </p>
+      </div>
+      <section class="desk" aria-label="Exercise player">
+        <div class="exercise-options">
+          <div>
+            <label for="exercise">Exercise</label
+            ><select id="exercise">
+              <option value="steady">Steady vowel</option>
+              <option value="up">Upward glide</option>
+              <option value="down">Downward glide</option>
+              <option value="holds">Five separate holds</option>
+            </select>
+          </div>
+          <div>
+            <label for="pitch">Starting pitch</label
+            ><select id="pitch"></select>
+          </div>
+          <div>
+            <label for="pace">Tempo</label
+            ><select id="pace">
+              <option value="60">60 bpm</option>
+              <option value="72" selected>72 bpm</option>
+              <option value="84">84 bpm</option>
+            </select>
+          </div>
+        </div>
+        <div class="exercise-body">
+          <p id="round" aria-live="polite" class="label" hidden></p>
+          <p id="gesture"></p>
+          <div class="contour" aria-hidden="true">
+            <svg viewBox="0 0 400 95" preserveAspectRatio="none">
+              <path class="rules" d="M0 20 H400 M0 47.5 H400 M0 75 H400" />
+              <path id="curve" />
+              <line id="cursor" y1="7" y2="88" hidden />
+            </svg>
+          </div>
+          <p id="range"></p>
+          <div class="phase">
+            <strong id="phase-name" role="status">Ready</strong>
+            <div class="pulse" aria-hidden="true" hidden>
+              <i></i><i></i><i></i><i></i>
+            </div>
+          </div>
+          <p class="sequence">
+            Four beats to listen, two clicks to prepare, four beats to sing,
+            then two to rest.
+          </p>
+        </div>
+        <div class="transport">
+          <button id="run" class="primary" disabled>Start exercise</button>
+          <button id="cue" disabled>Hear starting pitch</button>
+          <button id="full-set" disabled>Start full set</button>
+        </div>
+      </section>
+      <noscript
+        ><p>
+          Enable JavaScript to use the pitch guide and exercise player.
+        </p></noscript
+      >
+      <details class="exercise-evidence">
+        <summary>What did the research measure?</summary>
+        <p>
+          A four-week study of 20 trained singers, including six men, found
+          improvements in airflow measures and sustained-note duration in the
+          exercise group. A ten-week trial of 40 opera students found that the
+          exercise group could produce a wider set of pitch and loudness
+          combinations.
+          <a href="https://pubmed.ncbi.nlm.nih.gov/7757147/"
+            >Sabol et al. (1995)</a
+          >
+          ·
+          <a href="https://doi.org/10.1044/2020_JSLHR-19-00362"
+            >Guzman et al. (2020)</a
+          >
+        </p>
+        <p>
+          The full set is a short adaptation of the four-week singer program. It
+          includes a steady vowel, two glides, and five separately breathed
+          notes. Their effect on tenor muscle strength is unknown.
+        </p>
+      </details>
+    </main>
+    <script type="module" src="./exercises.js"></script>
+  </body>
+</html>

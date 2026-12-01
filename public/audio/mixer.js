@@ -1,3 +1,6 @@
+import { modelGain } from "../dynamics.js";
+import { scheduleAhead } from "./timeline.js";
+
 // A score beat is a quarter note. Each part shares one transport origin.
 // Decoded recordings are reusable across takes. Failed downloads can be retried.
 const decoded = new Map();
@@ -33,7 +36,9 @@ export function phraseEvents(track, phrase, bpm) {
         start: (note.beat - phrase.startBeat) * seconds,
         end: (end - phrase.startBeat) * seconds,
         rate: 2 ** ((note.midi - sample.midi) / 12),
-        level: (note.velocity ?? 96) / 127,
+        level:
+          ((note.velocity ?? 96) / 127) *
+          ((modelGain[note.dynamic] ?? modelGain.f) / modelGain.f),
         sample,
       },
     ];
@@ -45,6 +50,8 @@ export class EnsembleTake {
     this.context = context;
     this.layers = new Map();
     this.origin = null;
+    this.duration = ((phrase.endBeat - phrase.startBeat) * 60) / bpm;
+    this.sources = new Set();
     this.closed = false;
     this.master = context.createDynamicsCompressor();
     this.master.threshold.value = -9;
@@ -58,6 +65,7 @@ export class EnsembleTake {
       this.layers.set(track.id, {
         bus,
         gain,
+        cursor: 0,
         events: phraseEvents(track, phrase, bpm),
       });
     }
@@ -72,31 +80,40 @@ export class EnsembleTake {
       this.context.currentTime,
       0.006,
     );
-    if (!enabled || layer.scheduled) return;
-    const samples = [...new Set(layer.events.map((event) => event.sample.url))];
-    await Promise.all(
-      samples.map(async (url) => {
-        const buffer = await recording(this.context, url);
-        (layer.buffers ??= new Map()).set(url, buffer);
-      }),
-    );
+    if (!enabled) return;
+    if (!layer.buffers) {
+      const samples = [
+        ...new Set(layer.events.map((event) => event.sample.url)),
+      ];
+      const pairs = await Promise.all(
+        samples.map(async (url) => [url, await recording(this.context, url)]),
+      );
+      if (this.closed) return;
+      layer.buffers = new Map(pairs);
+    }
     if (!this.closed && this.origin !== null && layer.enabled)
-      this.schedule(layer);
+      this.schedule(layer, this.through);
   }
 
   start(at) {
     this.origin = at;
-    for (const layer of this.layers.values()) {
-      if (layer.enabled && (layer.buffers || !layer.events.length))
-        this.schedule(layer);
-    }
+    this.stopScheduling = scheduleAhead(
+      this.context,
+      at + this.duration,
+      (through) => {
+        this.through = through;
+        for (const layer of this.layers.values())
+          if (layer.enabled && layer.buffers) this.schedule(layer, through);
+      },
+    );
   }
 
-  schedule(layer) {
-    if (layer.scheduled) return;
-    layer.scheduled = true;
-    for (const event of layer.events) {
+  schedule(layer, through) {
+    while (layer.cursor < layer.events.length) {
+      const event = layer.events[layer.cursor];
       const ideal = this.origin + event.start;
+      if (ideal > through) break;
+      layer.cursor++;
       const at = Math.max(this.context.currentTime + 0.004, this.origin, ideal);
       const end = this.origin + event.end;
       if (end - at <= 0.008) continue;
@@ -127,7 +144,9 @@ export class EnsembleTake {
       env.gain.setValueAtTime(event.level, end - fade);
       env.gain.linearRampToValueAtTime(0, end);
       source.connect(env).connect(layer.bus);
+      this.sources.add(source);
       source.onended = () => {
+        this.sources.delete(source);
         source.disconnect();
         env.disconnect();
       };
@@ -137,7 +156,11 @@ export class EnsembleTake {
   }
 
   close() {
+    if (this.closed) return;
     this.closed = true;
+    this.stopScheduling?.();
+    for (const source of this.sources) source.stop();
+    this.sources.clear();
     this.master.disconnect();
   }
 }

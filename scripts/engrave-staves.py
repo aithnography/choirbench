@@ -6,6 +6,7 @@
 """Render ChoirBench's rehearsal excerpts offline from Joshua Koo's Mutopia edition."""
 import json
 import re
+import sys
 from dataclasses import dataclass, replace
 from pathlib import Path
 from xml.etree import ElementTree as ET
@@ -113,7 +114,18 @@ def element(parent, tag, **attributes):
     return ET.SubElement(parent, tag, {k: str(v) for k, v in attributes.items()})
 
 
-def make_mei(events, phrase, index):
+def excerpt_levels(events, marks, courtesy):
+    first = next(e.beat for e in events if e.midi is not None)
+    last = events[-1].beat
+    levels = {m["beat"]: m for m in marks if first <= m["beat"] <= last}
+    if courtesy and first not in levels:
+        prior = next((m for m in reversed(marks) if m["beat"] < first), None)
+        if prior:
+            levels[first] = {**prior, "printed": f"[{prior['mark']}]", "courtesy": True}
+    return levels
+
+
+def make_mei(events, levels, index):
     doc = ET.Element("mei", xmlns="http://www.music-encoding.org/ns/mei", meiversion="5.0")
     element(doc, "meiHead")
     score = element(element(element(element(doc, "music"), "body"), "mdiv"), "score")
@@ -152,6 +164,11 @@ def make_mei(events, phrase, index):
             attrs["accid.ges"] = "s"
         accidentals[pitch] = e.sharp
         note = element(beam if beam is not None else layer, "note", **attrs)
+        if e.beat in levels:
+            mark = levels[e.beat]
+            dyn = element(measure, "dynam", startid="#" + new_id, place="above",
+                          **{"xml:id": f"p{index}-level{int(e.beat * 4)}"})
+            dyn.text = mark.get("printed", mark["mark"])
         if e.syl:
             syllable = element(element(note, "verse", n=1), "syl", **e.syl["attrs"])
             syllable.text = e.syl["word"]
@@ -182,7 +199,7 @@ def make_mei(events, phrase, index):
     return ET.tostring(doc, encoding="unicode"), pointers
 
 
-def annotate(svg, events, phrase, index):
+def annotate(svg, events, levels, phrase, index):
     root = ET.fromstring(svg)
     _x, _y, width, height = root.get("viewBox").split()
     root.set("width", width)
@@ -193,7 +210,7 @@ def annotate(svg, events, phrase, index):
         ("title", f"Tenor · {phrase['title']}"),
         ("desc", f"{phrase['text']} Handel, Messiah, Hallelujah. "
                  "Octave treble clef. D major, four quarter beats per measure. "
-                 "Public-domain Mutopia edition by Joshua Koo."),
+                 "Public-domain Mutopia edition by Joshua Koo. Tenor dynamics from Prout, Novello, 1902."),
     )):
         item = ET.Element(f"{{{SVG}}}{tag}", id=f"p{index}-{tag}")
         item.text = content
@@ -208,6 +225,16 @@ def annotate(svg, events, phrase, index):
             group.set("fill", "currentColor")
         elif "measure" in classes:
             group.set("data-bar", ident.split("-bar")[1])
+        elif "dynam" in classes:
+            at = int(ident.split("-level")[1]) / 4
+            marking = levels[at]
+            group.set("data-mark-beat", f"{at:g}")
+            group.set("data-dynamic", marking["mark"])
+            group.set("data-source-beat", str(marking["beat"]))
+            carried = marking.get("courtesy", False)
+            group.set("data-courtesy", str(carried).lower())
+            name = {"f": "forte", "p": "piano", "ff": "fortissimo"}[marking["mark"]]
+            group.set("aria-label", f"{name}, {'continuing' if carried else 'printed dynamic'}")
         if ident not in events:
             continue
         e = events[ident]
@@ -233,13 +260,37 @@ def main():
         "header": "none", "footer": "none", "scale": 50, "svgViewBox": True,
         "xmlIdChecksum": True, "smuflTextFont": "none",
     })
-    for number, phrase in enumerate(score["phrases"], 1):
-        excerpt = fragment(events, phrase["startBeat"], phrase["endBeat"])
-        mei, pointers = make_mei(excerpt, phrase, number)
-        if not engraver.loadData(mei) or engraver.getPageCount() != 1:
-            raise ValueError(f"Could not render {phrase['title']}")
-        raw = engraver.renderToSVG(1)
-        (SCORE / f"staves/{number:02}.svg").write_text(annotate(raw, pointers, phrase, number))
+    marks = json.loads((SCORE / "tenor-dynamics.json").read_text())["marks"]
+    if "--print-pages" in sys.argv:
+        # Standard automatic system breaks for a continuous, printable part.
+        engraver.setOptions({
+            "breaks": "auto", "adjustPageHeight": False, "adjustPageWidth": False,
+            "pageWidth": 1800, "pageHeight": 2150, "scale": 100,
+            "pageMarginLeft": 16, "pageMarginRight": 16,
+            "spacingSystem": 8, "mnumInterval": 0, "justifyVertically": False,
+        })
+        mei, _ = make_mei(events, {m["beat"]: m for m in marks}, "print")
+        if not engraver.loadData(mei):
+            raise ValueError("Could not engrave printable tenor part")
+        print(json.dumps([engraver.renderToSVG(i + 1) for i in range(engraver.getPageCount())]))
+        return
+    phrases = score["phrases"]
+    for folder in ("staves", "systems"):
+        target = SCORE / folder
+        target.mkdir(exist_ok=True)
+        for i, phrase in enumerate(phrases):
+            start, end = phrase["startBeat"], phrase["endBeat"]
+            if folder == "systems":
+                start = start if i else 0
+                end = phrases[i + 1]["startBeat"] if i + 1 < len(phrases) else score["totalBeats"]
+            excerpt = fragment(events, start, end)
+            levels = excerpt_levels(excerpt, marks, courtesy=folder == "staves")
+            mei, pointers = make_mei(excerpt, levels, i + 1)
+            if not engraver.loadData(mei) or engraver.getPageCount() != 1:
+                raise ValueError(f"Could not render {phrase['title']}")
+            raw = engraver.renderToSVG(1)
+            svg = annotate(raw, pointers, levels, phrase, i + 1)
+            (target / f"{i + 1:02}.svg").write_text(svg)
 
 
 if __name__ == "__main__":

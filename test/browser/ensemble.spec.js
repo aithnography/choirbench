@@ -45,6 +45,56 @@ async function mixerFixture(page) {
   await page.locator("#ensemble summary").click();
   await expect(page.locator("#mix-tracks input")).toHaveCount(12);
 }
+test("a full orchestral rehearsal schedules a short live window, stops cleanly, and renders late events offline", async ({
+  page,
+}) => {
+  await mixerFixture(page);
+  await page.locator("#phrase").selectOption({ label: "Whole chorus" });
+  await page.getByRole("button", { name: "Everyone except tenor" }).click();
+  await page.locator("#play-mix").click();
+  await expect(page.locator("#verdict")).toHaveText("Sing with the ensemble.");
+  const count = () => page.evaluate(() => window.ensembleProbe.starts.length);
+  await expect.poll(count).toBeGreaterThan(2);
+  expect(await count()).toBeLessThan(160);
+  await expect
+    .poll(() => page.evaluate(() => window.ensembleProbe.rms()))
+    .toBeGreaterThan(0.001);
+  const initial = await count();
+  await expect.poll(count).toBeGreaterThan(initial);
+  await page.locator("#stop").click();
+  const stopped = await count();
+  await page.waitForTimeout(450);
+  expect(await count()).toBe(stopped);
+  expect(await page.evaluate(() => window.ensembleProbe.micRequests)).toBe(0);
+  const power = await page.evaluate(async () => {
+    const { EnsembleTake } = await import("./audio/mixer.js");
+    const catalog = await (await fetch("./ensemble/voices/tracks.json")).json();
+    const track = {
+      ...catalog.tracks[0],
+      notes: [{ midi: 64, beat: 34, duration: 1 }],
+    };
+    const ac = new OfflineAudioContext(1, 18 * 16000, 16000);
+    const take = new EnsembleTake(
+      ac,
+      [track],
+      { startBeat: 0, endBeat: 36 },
+      120,
+    );
+    await take.select(track.id, true);
+    take.start(0);
+    const out = await ac.startRendering();
+    const data = out.getChannelData(0);
+    const rms = (t) =>
+      Math.sqrt(
+        data.slice(t * 16000, t * 16000 + 1600).reduce((s, v) => s + v * v, 0) /
+          1600,
+      );
+    take.close();
+    return [rms(1), rms(17.2)];
+  });
+  expect(power[0]).toBe(0);
+  expect(power[1]).toBeGreaterThan(0.001);
+});
 test("hear tenor alone, enter on a sounding violin part, and leave the guide out while singing", async ({
   page,
 }) => {

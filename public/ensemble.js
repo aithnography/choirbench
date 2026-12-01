@@ -1,4 +1,5 @@
 import { EnsembleTake } from "./audio/mixer.js";
+import { applyMarkings } from "./dynamics.js";
 
 const root = new URL("./ensemble/", import.meta.url);
 async function catalog(section) {
@@ -77,6 +78,8 @@ export class EnsemblePanel {
     this.loading = Promise.all([catalog("voices"), catalog("instruments")])
       .then(([voices, instruments]) => {
         this.tracks = [...voices, ...instruments];
+        if (this.marks)
+          applyMarkings(voices.find((v) => v.id === "tenor").notes, this.marks);
         const groups = new Map();
         for (const track of this.tracks) {
           const group = voices.includes(track)
@@ -125,6 +128,13 @@ export class EnsemblePanel {
     this.playButton.disabled = !audible || this.busy;
     this.concertButton.disabled =
       Boolean(this.busy) || !this.phrase || !this.concertReady;
+    if (this.concertReady)
+      this.concertButton.textContent =
+        !this.concertCues || this.phrase?.unit === "chorus"
+          ? "Hear full performance"
+          : this.phrase?.first < this.phrase?.last
+            ? "Hear this section in concert"
+            : "Hear this phrase in concert";
     for (const button of this.presets)
       button.disabled = !this.tracks || Boolean(this.busy && !this.take);
     this.controls.querySelectorAll("input").forEach((el) => {
@@ -147,6 +157,11 @@ export class EnsemblePanel {
       this.take = null;
     }
     this.refresh();
+  }
+  set tenorMarkings(marks) {
+    this.marks = marks;
+    const tenor = this.tracks?.find((track) => track.id === "tenor");
+    if (tenor) applyMarkings(tenor.notes, marks);
   }
   async prepare(context, phrase, bpm) {
     const take = (this.take = new EnsembleTake(

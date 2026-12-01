@@ -6,7 +6,7 @@ The recording is licensed under [Creative Commons Attribution-ShareAlike 2.0 Gen
 
 ## Listening cues
 
-`phrases.json` contains one playback window in seconds for each of the 29 practice phrases, in score order. The first cue begins at 7.62 seconds before the choir’s opening entrance. The final cue includes the pause before the last *Hallelujah* and ends at 221.25 seconds as the hall resonance fades. Adjacent windows overlap slightly to preserve consonants and releases. The performance keeps the conductor’s original tempo and phrasing.
+`phrases.json` contains one playback window in seconds for each of the 29 practice phrases, in score order. The first cue begins 7.62 seconds into the recording, just ahead of the choir’s opening entrance. The final cue includes the pause before the last *Hallelujah* and ends at 221.25 seconds as the hall resonance fades. Adjacent windows overlap slightly to preserve consonants and releases. The performance keeps the conductor’s original tempo and phrasing.
 
 Two offline alignments compare the recording with the score. One matches pitch-class profiles across all twelve parts. The other matches the low-frequency spectrum against cello, bassoon and bass voice while preserving pitch register. The largest disagreement at the 58 phrase edges was 0.60 seconds. Each window includes the earlier predicted start and later predicted end, plus 0.30 seconds of context on each side. These are listening cues for the complete ensemble. Singer grading uses the written score and the app’s own count-in.
 

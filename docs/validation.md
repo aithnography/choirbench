@@ -12,7 +12,11 @@
 
 The ensemble journeys measure the decoded signal before a muted speaker output. They hear the tenor alone, mute it to silence, bring a violin in on the running transport, recall the selected mix after reload, interrupt a pending recording download, and retry. The media journey seeks to the final sung phrase in the concert recording and releases the player on stop. A score check covers the held “Kings” across the barline and the written silence before the timpani enter.
 
-A Chromium offline render at 24 kHz mixed all twelve layers for each of the 29 phrases at 120 BPM. The largest absolute sample was 0.823 on a full-scale range of ±1. The quietest phrase had an RMS level of 0.089. These are digital mix levels before the singer’s volume control.
+A Chromium offline render at 24 kHz mixed all twelve layers for each of the 29 phrases and the complete 188-second movement at 120 BPM, including the written tenor dynamic changes. The largest absolute sample was 0.867 on a full-scale range of ±1. The quietest phrase had an RMS level of 0.089. These are digital mix levels before the singer’s volume control.
+
+The joined-passage tests check that every written event in every selectable scope covers its intended beat range without a gap or duplicated boundary. A synthetic tenor sings all 387 notes in a continuous 188-second take; the tests also change the last note by a semitone, sing half a second in the orchestral introduction, and omit most of the chorus. A real-time browser journey follows the mobile staff from the first written rest through the final system and grades the complete performance at 120 BPM. A separate journey links the opening pair and continues into the three-phrase opening section. The long mixer test checks bounded live scheduling, early cancellation and a late event in an offline render.
+
+The written-dynamics journey gives the coach three real microphone-fixture levels, matches the opening forte, adds a reference in a lower register, and sings the piano entry in bar 33 twice. It receives a correction at its former forte level and passes at its piano level. The checks also cover ambiguous levels, clipping, and an unmeasured register. These tests measure repeatability of microphone-level comparisons. A conductor-rated assessment of expressive accuracy is still open.
 
 ## Latency and throughput
 

@@ -586,6 +586,17 @@ footer a {
 #staff > svg {
   margin: 0 auto;
 }
+#staff.multiple-systems {
+  max-height: min(49vh, 420px);
+  scroll-padding: 12px;
+}
+#staff.multiple-systems > svg + svg {
+  border-top: 1px solid var(--line);
+  margin-top: 8px;
+}
+#join {
+  margin-left: 4px;
+}
 #staff :is(.note-hit, .symbol-hit) {
   fill: transparent;
   stroke: none;
@@ -704,4 +715,9 @@ footer a {
 #ensemble .mix-credit {
   font-size: 0.78rem;
   margin: 12px 0;
+}
+
+.top .nav-link {
+  color: #f4f7ee;
+  font-size: 0.9rem;
 }

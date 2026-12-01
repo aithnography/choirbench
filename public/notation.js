@@ -1,12 +1,9 @@
 import { noteName } from "./practice.js";
 
 const scores = new Map();
-function loadStaff(index) {
-  if (!scores.has(index)) {
-    const number = String(index + 1).padStart(2, "0");
-    const promise = fetch(
-      new URL("./score/staves/" + number + ".svg", import.meta.url),
-    )
+function loadStaff(file) {
+  if (!scores.has(file)) {
+    const promise = fetch(new URL("./score/" + file + ".svg", import.meta.url))
       .then(async (response) => {
         if (!response.ok) throw new Error("Engraving unavailable");
         const root = new DOMParser().parseFromString(
@@ -21,12 +18,12 @@ function loadStaff(index) {
         return root;
       })
       .catch((error) => {
-        scores.delete(index);
+        scores.delete(file);
         throw error;
       });
-    scores.set(index, promise);
+    scores.set(file, promise);
   }
-  return scores.get(index);
+  return scores.get(file);
 }
 
 const lengths = new Map([
@@ -84,7 +81,10 @@ export function describeNote(
     ")";
   const timing =
     length !== note.duration
-      ? shape + " · tied for " + prettyBeats(note.duration) + " beats in all (hear the whole tie)"
+      ? shape +
+        " · tied for " +
+        prettyBeats(note.duration) +
+        " beats in all (hear the whole tie)"
       : shape;
   const sung =
     written !== note.beat
@@ -113,6 +113,7 @@ const symbols = {
   meterSig: "4/4 time · Count four quarter-note beats in each complete bar.",
   slur: "Slur · Carry the same syllable across the changing pitches in one connected breath.",
   tie: "Tie · Hold the same pitch through both noteheads without starting the syllable again.",
+  dynam: "Written dynamic",
   fermata:
     "Fermata · Sustain the final vowel and watch the conductor for the release.",
 };
@@ -122,6 +123,24 @@ const selectable =
     .map((name) => "g." + name)
     .join(",");
 function symbolText(group) {
+  if (group.classList.contains("dynam")) {
+    const mark = group.dataset.dynamic;
+    const meaning = {
+      p: "piano · sing softly",
+      f: "forte · sing with a full sound",
+      ff: "fortissimo · give a stronger full sound",
+    }[mark];
+    const bar = Math.floor(Number(group.dataset.sourceBeat) / 4) + 1;
+    return (
+      mark +
+      " · " +
+      meaning +
+      ". " +
+      (group.dataset.courtesy === "true"
+        ? "This marking continues from bar " + bar + " in the Novello score."
+        : "Marked in the Novello tenor part at bar " + bar + ".")
+    );
+  }
   if (group.classList.contains("rest") || group.classList.contains("mRest")) {
     const length = Number(group.dataset.writtenDuration);
     const name = (lengths.get(length) || "note").replace("note", "rest");
@@ -200,41 +219,52 @@ export class Staff {
       ),
     );
   }
-  async show(index, notes) {
+  async show(files, notes) {
+    const key = files.join(" ");
     const seq = ++this.sequence;
     this.notes = notes;
-    if (index !== this.index) {
+    if (key !== this.key) {
       this.segments = [];
+      this.heads = new Map();
+      this.rests = [];
       this.viewport.replaceChildren();
-      this.index = null;
-      const template = await loadStaff(index);
+      this.key = null;
+      const templates = await Promise.all(files.map(loadStaff));
       if (seq !== this.sequence) return;
-      const svg = document.importNode(template, true);
-      const width = svg.viewBox.baseVal.width;
-      svg.style.width =
-        "clamp(" +
-        Math.round(width * 0.85) +
-        "px, 100%, " +
-        Math.round(width * 1.55) +
-        "px)";
-      svg.setAttribute("role", "group");
-      this.viewport.append(svg);
-      for (const g of svg.querySelectorAll(selectable)) {
+      this.viewport.classList.toggle("multiple-systems", files.length > 1);
+      for (const template of templates) {
+        const svg = document.importNode(template, true);
+        const width = svg.viewBox.baseVal.width;
+        svg.style.width =
+          "clamp(" +
+          Math.round(width * 0.85) +
+          "px, 100%, " +
+          Math.round(width * 1.55) +
+          "px)";
+        svg.setAttribute("role", "group");
+        this.viewport.append(svg);
+      }
+      for (const g of this.viewport.querySelectorAll(selectable)) {
         g.setAttribute("tabindex", "-1");
         g.setAttribute("role", "button");
         if (!g.hasAttribute("data-beat"))
           g.setAttribute("aria-label", symbolText(g));
       }
       this.needsHitAreas = true;
-      this.segments = [...svg.querySelectorAll("[data-beat]")].map(
+      this.segments = [...this.viewport.querySelectorAll("[data-beat]")].map(
         (element) => ({
           element,
           attack: Number(element.dataset.beat),
           written: Number(element.dataset.writtenBeat ?? element.dataset.beat),
         }),
       );
+      this.heads = new Map();
+      for (const s of this.segments) {
+        if (!this.heads.has(s.attack)) this.heads.set(s.attack, []);
+        this.heads.get(s.attack).push(s);
+      }
       this.rests = [
-        ...svg.querySelectorAll(
+        ...this.viewport.querySelectorAll(
           "g.rest[data-written-beat],g.mRest[data-written-beat]",
         ),
       ].map((element) => ({
@@ -242,7 +272,7 @@ export class Staff {
         beat: Number(element.dataset.writtenBeat),
         duration: Number(element.dataset.writtenDuration),
       }));
-      this.index = index;
+      this.key = key;
     }
     const selected = new Map(notes.map((n) => [n.beat, n]));
     for (const s of this.segments) {
@@ -274,11 +304,12 @@ export class Staff {
     const first = this.segments.find((s) => s.inRange);
     first?.element.setAttribute("tabindex", "0");
     this.viewport.scrollLeft = 0;
-    if (first) this.reveal(first.element);
+    this.viewport.scrollTop = 0;
+    if (first && files.length === 1) this.reveal(first.element);
     this.active = null;
   }
   prepareHitAreas() {
-    if (!this.needsHitAreas || this.viewport.hidden) return;
+    if (!this.needsHitAreas || !this.viewport.getClientRects().length) return;
     for (const g of this.viewport.querySelectorAll(selectable)) {
       const head = g.querySelector(".notehead");
       const box = g.getBBox(),
@@ -323,13 +354,14 @@ export class Staff {
       view = this.viewport.getBoundingClientRect();
     if (rect.right > view.right - 18 || rect.left < view.left + 8)
       this.viewport.scrollLeft += rect.left - view.left - view.width * 0.22;
+    if (rect.top < view.top + 5 || rect.bottom > view.bottom - 12)
+      this.viewport.scrollTop += rect.top - view.top - view.height * 0.3;
   }
   mark(note, timeBeat) {
     let played = null;
     if (note)
-      for (const s of this.segments) {
-        if (s.attack === note.beat && s.written <= timeBeat + 0.0001)
-          played = s.element;
+      for (const s of this.heads?.get(note.beat) || []) {
+        if (s.written <= timeBeat + 0.0001) played = s.element;
       }
     if (!note && Number.isFinite(timeBeat))
       played =

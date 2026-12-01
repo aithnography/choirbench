@@ -90,3 +90,34 @@ test("the notation places F♯4 on the octave-treble top line and retains musica
   assert.equal((staves[22].match(/class="tie"/g) || []).length, 2);
   assert.match(staves.at(-1), /class="fermata"/);
 });
+
+test('the seven Novello tenor dynamics appear at their printed attacks; courtesy reminders preserve source beats', () => {
+  const edition = JSON.parse(readFileSync(new URL('tenor-dynamics.json', scoreDir)));
+  assert.deepEqual(edition.marks.map(m => [m.beat, m.mark, m.page]), [
+    [12,'f',149], [131,'p',152], [147,'f',152], [171,'f',152],
+    [266,'ff',155], [276.5,'f',155], [294,'ff',155]
+  ]);
+  assert.equal(edition.marks[1].printed, '(p)');
+  assert.deepEqual(edition.hairpins, []);
+  const extractMarks = svg => [...svg.matchAll(/<g id="[^"]+" class="dynam" data-mark-beat="([^"]+)" data-dynamic="(p|ff?)" data-source-beat="([^"]+)" data-courtesy="(true|false)"/g)]
+    .map(([,at,level,source,courtesy]) => ({at:Number(at), level, source:Number(source), courtesy:courtesy === 'true'}));
+  let continuous = [];
+  for (const [i, phrase] of score.phrases.entries()) {
+    const system = readFileSync(new URL(`systems/${String(i+1).padStart(2,'0')}.svg`, scoreDir), 'utf8');
+    continuous.push(...extractMarks(system));
+    const symbols = extractMarks(staves[i]);
+    const first = score.notes.find(n => n.beat >= phrase.startBeat);
+    assert.ok(symbols.length, phrase.title);
+    assert.equal(symbols[0].at, first.beat);
+    for (const symbol of symbols) {
+      const current = edition.marks.filter(m => m.beat <= symbol.at).at(-1);
+      assert.equal(symbol.level, current.mark);
+      assert.equal(symbol.source, current.beat);
+      assert.equal(symbol.courtesy, symbol.source !== symbol.at);
+    }
+  }
+  assert.deepEqual(continuous, edition.marks.map(m => ({at:m.beat, level:m.mark, source:m.beat, courtesy:false})));
+  assert.match(staves[10], />\(p\)<\/tspan>/);
+  assert.match(staves[1], />\[f\]<\/tspan>/);
+  assert.match(readFileSync(new URL('hallelujah-tenor-marked.pdf', scoreDir)).subarray(0,8).toString(), /^%PDF-1\./);
+});

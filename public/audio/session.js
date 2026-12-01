@@ -1,4 +1,6 @@
 import { concertHz } from "../practice.js";
+import { modelGain } from "../dynamics.js";
+import { scheduleAhead } from "./timeline.js";
 const base = new URL(".", import.meta.url);
 let compiled;
 function detector() {
@@ -38,6 +40,7 @@ export class Session {
     this.stream = stream;
     const track = stream.getAudioTracks()[0];
     const settings = track.getSettings();
+    this.inputId = settings.deviceId || "";
     this.dynamicsOK =
       settings.autoGainControl === false &&
       settings.noiseSuppression === false &&
@@ -96,52 +99,61 @@ export class Session {
     };
   }
   reference(notes, origin, exercise = null) {
-    for (let i = 0; i < notes.length; ) {
-      const first = notes[i++];
-      const syllable = [first];
-      while (
-        i < notes.length &&
-        notes[i].lyric === "—" &&
-        Math.abs(
-          notes[i].start - syllable.at(-1).start - syllable.at(-1).length,
-        ) < 0.001
-      )
-        syllable.push(notes[i++]);
-      const start = origin + first.start;
-      const last = syllable.at(-1);
-      const length = Math.max(
-        0.055,
-        last.start + last.length - first.start - 0.035,
-      );
-      const continuation = syllable
-        .slice(1)
-        .map((n) => ({ at: origin + n.start, hz: concertHz(n.midi) }));
-      const target = exercise && syllable.find((n) => n.beat === exercise.beat);
-      let gain = 0.13;
-      const envelope = [];
-      if (target && exercise.shape !== "steady" && target.length > 0.15) {
-        const initial = exercise.shape === "grow" ? 0.075 : 0.17;
-        const final = exercise.shape === "grow" ? 0.17 : 0.075;
-        if (target === first) gain = initial;
-        else envelope.push({ at: origin + target.start, gain: initial });
-        envelope.push({
-          at: Math.min(
-            start + length - 0.045,
-            origin + target.start + target.length - 0.08,
-          ),
-          gain: final,
-        });
+    if (!notes.length) return;
+    let i = 0;
+    const end = origin + notes.at(-1).start + notes.at(-1).length;
+    this.stopReference?.();
+    this.stopReference = scheduleAhead(this.context, end, (through) => {
+      while (i < notes.length && origin + notes[i].start <= through) {
+        const first = notes[i++];
+        const syllable = [first];
+        while (
+          i < notes.length &&
+          notes[i].lyric === "—" &&
+          Math.abs(
+            notes[i].start - syllable.at(-1).start - syllable.at(-1).length,
+          ) < 0.001
+        )
+          syllable.push(notes[i++]);
+        const start = origin + first.start;
+        const last = syllable.at(-1);
+        const length = Math.max(
+          0.055,
+          last.start + last.length - first.start - 0.035,
+        );
+        if (this.context && start + length <= this.context.currentTime)
+          continue;
+        const continuation = syllable
+          .slice(1)
+          .map((n) => ({ at: origin + n.start, hz: concertHz(n.midi) }));
+        const target =
+          exercise && syllable.find((n) => n.beat === exercise.beat);
+        let gain = modelGain[first.dynamic] ?? 0.13;
+        const envelope = [];
+        if (target && exercise.shape !== "steady" && target.length > 0.15) {
+          const initial = exercise.shape === "grow" ? 0.075 : 0.17;
+          const final = exercise.shape === "grow" ? 0.17 : 0.075;
+          if (target === first) gain = initial;
+          else envelope.push({ at: origin + target.start, gain: initial });
+          envelope.push({
+            at: Math.min(
+              start + length - 0.045,
+              origin + target.start + target.length - 0.08,
+            ),
+            gain: final,
+          });
+        }
+        this.tone(
+          concertHz(first.midi),
+          start,
+          length,
+          gain,
+          "triangle",
+          continuation,
+          envelope,
+        );
       }
-      this.tone(
-        concertHz(first.midi),
-        start,
-        length,
-        gain,
-        "triangle",
-        continuation,
-        envelope,
-      );
-    }
+    });
   }
   count(origin, beat) {
     for (let i = 0; i < 4; i++)
@@ -149,6 +161,7 @@ export class Session {
   }
   close() {
     this.closed = true;
+    this.stopReference?.();
     this.stream?.getTracks().forEach((t) => t.stop());
     this.processor?.port.close();
     this.processor?.disconnect();
