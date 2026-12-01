@@ -1,6 +1,6 @@
 # Concert recording
 
-*Hallelujah*, no. 44 from George Frideric Handel’s *Messiah*, HWV 56. Performed by the MIT Concert Choir under William C. Cutter. Wikimedia Commons gives the recording date as May 20, 2003, credits Raul654 for the Ogg conversion, and credits Themfromspace for the published applause trim and fade. Choirbench distributes the Commons Ogg unchanged. [Recording and revision history](https://commons.wikimedia.org/wiki/File:Handel_-_messiah_-_44_hallelujah.ogg) · [Archived MIT Free Music collection](https://web.archive.org/web/20050206203951/hebb.mit.edu/FreeMusic/MIT_Music/Handel/)
+*Hallelujah*, no. 44 from George Frideric Handel’s *Messiah*, HWV 56. Performed by the MIT Concert Choir under William C. Cutter. Wikimedia Commons gives the recording date as May 20, 2003, credits Raul654 for the Ogg conversion, and credits Themfromspace for the published applause trim and fade. Handel It distributes the Commons Ogg unchanged. [Recording and revision history](https://commons.wikimedia.org/wiki/File:Handel_-_messiah_-_44_hallelujah.ogg) · [Archived MIT Free Music collection](https://web.archive.org/web/20050206203951/hebb.mit.edu/FreeMusic/MIT_Music/Handel/)
 
 The recording is licensed under [Creative Commons Attribution-ShareAlike 2.0 Generic](https://creativecommons.org/licenses/by-sa/2.0/). The 3,388,072-byte original has SHA-1 `e9cd5767a2b480c9554bda1c6449ff679789ec24`. [Download the original Ogg](https://upload.wikimedia.org/wikipedia/commons/c/ce/Handel_-_messiah_-_44_hallelujah.ogg)
 

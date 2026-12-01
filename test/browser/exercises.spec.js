@@ -47,7 +47,10 @@ async function visit(page) {
     };
   });
   await page.goto("./");
+  await expect(page).toHaveTitle("Handel It · Hallelujah");
   await page.getByRole("link", { name: "Vocal exercises" }).click();
+  await expect(page).toHaveTitle("Vocal exercises · Handel It");
+  await expect(page.getByRole("link", { name: "Handel It", exact: true })).toBeVisible();
   await expect(
     page.getByRole("heading", { name: "Vocal exercises" }),
   ).toBeVisible();

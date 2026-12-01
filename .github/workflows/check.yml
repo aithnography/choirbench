@@ -1,4 +1,4 @@
-name: Test and publish Choirbench
+name: Test and publish Handel It
 on:
   push:
     branches: [main]

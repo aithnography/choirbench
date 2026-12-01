@@ -1,4 +1,4 @@
-# Choirbench
+# Handel It
 
 Learn the full tenor line of Handel’s *Hallelujah* from *Messiah*, one musical phrase at a time. Audio processing runs on the singer’s device. [Open the rehearsal room](https://aithnography.github.io/choirbench/)
 

@@ -67,5 +67,5 @@ http
     }
   })
   .listen(port, "127.0.0.1", () =>
-    console.log("Choirbench running on http://127.0.0.1:" + port),
+    console.log("Handel It running on http://127.0.0.1:" + port),
   );
