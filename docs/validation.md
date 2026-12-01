@@ -18,6 +18,8 @@ One MacBook Air (Mac17,3), Node/V8, 48 kHz mono, 128-sample blocks, Rust 1.90.0 
 | Stable harmonic pitch error, p95 | 1.42 cents | 1.42 cents |
 | First voiced estimate from cold silence | 50 ms | 50 ms |
 
+On the same MacBook Air, the opening F♯4 produced a centered DOM readout **50.7 ms after scheduled PCM onset in Chromium** and **80.0 ms in WebKit** in the release-check runs. This includes the synthetic MediaStream bridge, AudioWorklet and UI update. The journey delays the detector request by 450 ms to check that cold asset loading cannot shift later audio timestamps. A 200 ms test ceiling catches a regression. The measurements end at the DOM update and exclude physical microphone and display hardware. All seven musician journeys passed in both browser engines.
+
 The frame spans about 43.5 ms and the hop is 10 ms. At 48 kHz the browser has about 2.67 ms for a 128-sample render quantum. The CPU benchmark measures input copy, decimation, estimation, and callback in V8. Physical microphone buffering, acoustic travel, audio drivers, message delivery and screen refresh add delay. Compute time alone cannot establish singer-to-screen latency. Wall-clock measurements vary by load. SIMD accelerates the part we measured and leaves headroom. Browser access and on-device inference let a singer open a link without installing a native app.
 
 To reproduce the scalar comparison, build the same crate with `RUSTFLAGS="-C target-feature=-simd128"` and a separate `CARGO_TARGET_DIR`. Set `CHOIRBENCH_WASM` to that binary when running the benchmark. The production module uses SIMD.
@@ -25,4 +27,3 @@ To reproduce the scalar comparison, build the same crate with `RUSTFLAGS="-C tar
 ## Singer and device validation still needed
 
 A useful field test would pair a tenor and a choir director for a session. Independently label a clean take and common mistakes on the opening, the short sixteenths, the tied “Kings”, and the closing fermata. Repeat with a phone’s built-in mic and wired headphones. Measure singer-to-screen latency with an external audio/display reference and compare the app’s first correction to the director’s judgment. Count false praise, false correction, and abstention separately. Try the same passage without cues the following day to measure retention. These checks need consenting singers and actual hardware. The present tests establish signal and software behavior, with limited recorded-voice evidence for rhythm and no singer-rated dynamics validation.
-

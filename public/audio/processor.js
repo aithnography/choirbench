@@ -7,21 +7,21 @@ class VoiceProcessor extends AudioWorkletProcessor {
       new WebAssembly.Instance(options.processorOptions.module),
       sampleRate,
     );
-    this.origin = null;
+    this.blockOrigin = 0;
     this.send = (frame) => {
-      frame.time += this.origin;
+      frame.time += this.blockOrigin;
       this.port.postMessage(frame);
     };
   }
   process(inputs) {
     const channel = inputs[0]?.[0];
     if (channel) {
-      if (this.origin === null) this.origin = currentFrame / sampleRate;
+      // Anchor the analyzer's local sample count to THIS render quantum. Some
+      // engines deliver an initial callback with an earlier clock during setup.
+      // Latching that first timestamp can move every later entrance by the
+      // worklet download time. Per-quantum anchoring also survives input gaps.
+      this.blockOrigin = (currentFrame - this.analyzer.count) / sampleRate;
       this.analyzer.push(channel, this.send);
-    } else {
-      // Reset timestamp origin if the track temporarily disconnects.
-      this.origin = null;
-      this.analyzer.count = 0;
     }
     return true;
   }

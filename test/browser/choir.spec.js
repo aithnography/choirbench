@@ -39,7 +39,8 @@ async function instrument(page, { deny = false, agc = false } = {}) {
                 const voice = ac.createBufferSource();
                 voice.buffer = buffer;
                 voice.connect(streamOut);
-                voice.start(at + 60 / bpm - 0.45);
+                window.audioProbe.onset = at + 60 / bpm;
+                voice.start(window.audioProbe.onset - 0.45);
               }
             }
             return begin(at);
@@ -47,8 +48,26 @@ async function instrument(page, { deny = false, agc = false } = {}) {
           return osc;
         }
       };
-      navigator.mediaDevices.getUserMedia = async () => {
+      MediaDevices.prototype.getUserMedia = async () => {
         window.audioProbe.requests++;
+        window.audioProbe.firstDisplayMs = null;
+        window.audioProbe.onset = Infinity;
+        window.audioProbe.observer?.disconnect();
+        window.audioProbe.observer = new MutationObserver(() => {
+          if (
+            document
+              .querySelector("#readout")
+              .textContent.includes("centered") &&
+            ac.currentTime >= window.audioProbe.onset
+          ) {
+            window.audioProbe.firstDisplayMs =
+              (ac.currentTime - window.audioProbe.onset) * 1000;
+            window.audioProbe.observer.disconnect();
+          }
+        });
+        window.audioProbe.observer.observe(document.querySelector("#readout"), {
+          childList: true,
+        });
         window.audioProbe.output = [];
         if (deny)
           throw new DOMException("Permission denied", "NotAllowedError");
@@ -65,7 +84,7 @@ async function instrument(page, { deny = false, agc = false } = {}) {
     },
     { deny, agc },
   );
-  await page.goto("/");
+  await page.goto("./");
   await expect(page.locator("#sing")).toBeEnabled();
 }
 async function tempo(page, value) {
@@ -104,12 +123,28 @@ test("listen through the opening, correct a sharp entrance, then recover at a sl
   page,
 }) => {
   await instrument(page);
+  // A cold network can load the DSP well after the context clock has started.
+  await page.route("**/audio/detector.wasm", async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 450));
+    await route.continue();
+  });
   await setupSinger(page, { opts: { detune: { 4: 75 } } });
   await page.locator("#listen").click();
   await expect(page.locator("#verdict")).toHaveText("Ready when you are.");
   expect(await page.evaluate(() => window.audioProbe.requests)).toBe(0);
   await page.locator("#sing").click();
   await verdict(page, /landed high/);
+  // Time from synthetic singer onset to a DOM update, including the MediaStream bridge.
+  const firstDisplayMs = await page.evaluate(
+    () => window.audioProbe.firstDisplayMs,
+  );
+  expect(firstDisplayMs).toBeGreaterThan(0);
+  expect(firstDisplayMs).toBeLessThan(200);
+  console.log(
+    "Opening F♯4, scheduled PCM onset to first centered display:",
+    firstDisplayMs.toFixed(1),
+    "ms",
+  );
   await expect(page.locator("#detail")).toContainText("bar 5");
   await setupSinger(page, { bpm: 88, opts: { vibrato: 32 } });
   await page.locator("#sing").click();
@@ -188,7 +223,7 @@ test("mobile singer denied mic access can still hear starting pitch, navigate an
   await page.locator("#phrase").selectOption("28");
   await expect(page.locator("#next")).toBeDisabled();
   await expect(page.locator("#position")).toHaveText("Phrase 29 of 29");
-  const response = await page.request.get("/score/hallelujah-tenor.pdf");
+  const response = await page.request.get("score/hallelujah-tenor.pdf");
   expect((await response.body()).subarray(0, 4).toString()).toBe("%PDF");
   expect(
     await page.evaluate(

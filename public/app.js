@@ -309,6 +309,7 @@ async function start(mode) {
       roomMeasured = false;
     const recent = [];
     let shownTime = -1;
+    let lastDisplayedNote = null;
     const held = dynamicsNote(notes),
       levels = [];
     s.onLoss = () => {
@@ -362,13 +363,16 @@ async function start(mode) {
             const cents = 1200 * Math.log2(f.hz / concertHz(n.midi));
             recent.push({ t, cents, id: n.beat });
           }
-          if (t - shownTime < 0.05) return;
+          const firstVoicedFrame =
+            n && f.hz && f.db >= floor && n.beat !== lastDisplayedNote;
+          if (t - shownTime < 0.05 && !firstVoicedFrame) return;
           shownTime = t;
           while (recent.length && recent[0].t < t - 0.09) recent.shift();
           const center = median(
             recent.filter((r) => r.id === n?.beat).map((r) => r.cents),
           );
           $("live").hidden = false;
+          lastDisplayedNote = Number.isFinite(center) ? n.beat : null;
           $("readout").textContent = Number.isFinite(center)
             ? noteName(n.midi) +
               " · " +

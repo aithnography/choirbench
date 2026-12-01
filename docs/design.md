@@ -28,7 +28,7 @@ The score preserves rests within phrases, changes of pitch on one vowel, written
 
 **Dynamics.** Choose a steady, growing, or tapering sound on the phrase’s longest eligible held vowel. Compare interior voiced level samples from that same note. A steady exercise allows a 4 dB central range. Directional exercises require at least a 3 dB change between the median of the early and late portions. A fixed mic position matters. The readout measures relative recorded level. The source has no tenor dynamics marks, and the app makes no diction, timbre, absolute loudness, or vowel-modification judgment.
 
-**Fast path.** Device samples enter an AudioWorklet in browser-sized quanta. The decimator, delay lines and SIMD difference kernel use preallocated memory. A small observation object crosses to the UI at 100 Hz. The UI smooths its pitch indicator and redraws the numeric reading at most 20 times per second. The analysis-center timestamp includes filter delay. Reference scheduling never depends on DOM render timing. The app releases the microphone on stop, completion, track loss, or page hiding. It stores no PCM.
+**Fast path.** Device samples enter an AudioWorklet in browser-sized quanta. The decimator, delay lines and SIMD difference kernel use preallocated memory. A small observation object crosses to the UI at 100 Hz. The UI smooths its pitch indicator and refreshes its numeric reading at 20 Hz, showing the first voiced frame of a new target immediately. The analysis-center timestamp includes filter delay. Reference scheduling never depends on DOM render timing. The app releases the microphone on stop, completion, track loss, or page hiding. It stores no PCM.
 
 ## Independent design review
 
@@ -39,4 +39,3 @@ Anthropic Claude Fable 5.2 reviewed the plan before the implementation was final
 1. Supply the new part from a suitable edition. Preserve the sounding octave, ties, rests, underlay, source tempo and fermatas. The shipped tenor importer is specific to this edition.
 2. Add its score and engraved part to a small piece/parts manifest, then connect a part selector to the existing score loader. The phrase, reference player and scoring functions accept part data. Recall keys already include piece and part.
 3. Validate the new vocal range against the detector’s roughly 62–780 Hz search band. Extend and benchmark the range as required, especially for low bass or high soprano. Check every note against an independent reading of the engraving, then add recorded-voice and browser journeys for the new part before exposing it.
-

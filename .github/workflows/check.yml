@@ -45,4 +45,3 @@ jobs:
       - name: Publish tested rehearsal room
         id: deployment
         uses: actions/deploy-pages@v4
-

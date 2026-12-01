@@ -21,7 +21,7 @@ The score contains all 387 tenor attacks in 94 bars, with 29 individually select
 
 ## Run locally
 
-Use a current browser with Web Audio, AudioWorklet, WebAssembly SIMD, and microphone support. Chrome is the browser exercised by the end-to-end suite. Serve from HTTPS or localhost. The app needs no installation or build step to serve the checked-in public directory.
+Use a current browser with Web Audio, AudioWorklet, WebAssembly SIMD, and microphone support. The end-to-end journeys run in Chromium and WebKit. Serve from HTTPS or localhost. The app needs no installation or build step to serve the checked-in public directory.
 
 ```sh
 npm start
@@ -40,11 +40,10 @@ npx playwright install chromium
 npm run test:browser
 ```
 
-To use an installed Chromium browser, set `CHROME_BIN` to its executable. To rebuild the shipped detector, install Rust with rustup, then run `sh scripts/build-dsp.sh`. The toolchain and target are pinned in `rust-toolchain.toml`. To regenerate the score, run `uv run scripts/import-score.py`.
+For WebKit, run `npx playwright install webkit` and `npm run test:browser -- --browser=webkit`. Set `CHOIRBENCH_URL` to test a deployed copy. To use an installed Chromium browser, set `CHROME_BIN` to its executable. To rebuild the shipped detector, install Rust with rustup, then run `sh scripts/build-dsp.sh`. The toolchain and target are pinned in `rust-toolchain.toml`. To regenerate the score, run `uv run scripts/import-score.py`.
 
 The tests run synthesized singer audio through the shipped detector. The browser journeys drive actual controls and route independent PCM through a MediaStream and the production AudioWorklet. A separate evaluation uses recorded tenors and independently corrected annotations. [Measured results](docs/validation.md) · [Recorded-voice evaluation and reproduction](docs/voice-evaluation.md)
 
 ## License
 
 MIT for the software. The Handel score and Joshua Koo’s Mutopia edition are public domain. The optional evaluation downloads third-party CC BY-NC audio and annotations separately. [Software license](LICENSE) · [Score credit](public/score/SOURCE.md) · [Evaluation data terms](https://doi.org/10.5281/zenodo.2649950)
-
