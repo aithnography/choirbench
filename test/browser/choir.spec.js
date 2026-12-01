@@ -394,8 +394,8 @@ test("read the tenor staff, audition a dotted note, count a rest, and follow the
   await expect(page.locator("#note-detail")).toContainText(
     "dotted quarter note (1½ beats)",
   );
-  const output = await page.evaluate(() => window.audioProbe.output.at(-1)[0]);
-  expect(Math.abs(output - concertHz(66))).toBeLessThan(0.01);
+  await expect.poll(() => page.evaluate(() => window.audioProbe.output.at(-1)?.[0]))
+    .toBeCloseTo(concertHz(66), 2);
   await first.focus();
   await page.keyboard.press("ArrowRight");
   await page.keyboard.press("Enter");
@@ -777,4 +777,75 @@ test("a fresh five-minute session expires between takes, and interrupting an opt
       window.audioProbe.streams.every((t) => t.readyState === "ended"),
     ),
   ).toBe(true);
+});
+
+for (const entry of [
+  { part: "soprano", bar: 48, target: "81", lyric: "He", entry: 191 },
+  { part: "alto", bar: 51, target: "69", lyric: "Kings,", entry: 202 },
+  { part: "bass", bar: 17, target: "43", lyric: "Om", entry: 64 },
+]) {
+  test(`sing the ${entry.part} line in register, join the next phrase, and supply the missing voice`, async ({ page }) => {
+    const { part, bar } = entry;
+    await instrument(page);
+    const select = page.getByRole("combobox", { name: "Voice part" });
+    await select.selectOption(part);
+    await expect(page).toHaveURL(new RegExp("part=" + part));
+    const music = JSON.parse(readFileSync(new URL(`../../public/score/hallelujah-${part}.json`, import.meta.url)));
+    const i = music.phrases.findIndex(p => Math.floor(p.startBeat / 4) + 1 === bar);
+    const phrase = music.phrases[i];
+    await page.locator("#phrase").selectOption(String(i));
+    await expect(page.locator("#staff [data-beat]").first()).toHaveAttribute("data-beat", String(entry.entry));
+    const target = page.locator(`#staff [data-midi="${entry.target}"]`).filter({ hasText: entry.lyric }).first();
+    await expect(target).toBeVisible();
+    await expect(page.locator("#sheet")).toHaveAttribute("href", "./score/hallelujah-" + part + "-marked.pdf");
+    await tempo(page, 120);
+    const notes = getPassage(music, phrase, 120);
+    await feedSinger(page, notes, (phrase.endBeat - phrase.startBeat) / 2, 120);
+    await page.getByRole("button", { name: "Rhythm", exact: true }).click();
+    await page.locator("#guide").selectOption("off");
+    await page.locator("#sing").click();
+    await verdict(page, /entrances and holds/);
+    await expect(page.locator("#progress")).toHaveText("One recall day");
+    await page.getByRole("button", { name: /Join phrases/ }).click();
+    await expect.poll(() => page.locator("#staff > svg").count()).toBeGreaterThan(1);
+    await page.locator("#phrase").selectOption({ label: "Whole chorus" });
+    await expect(page.locator("#staff > svg")).toHaveCount(music.phrases.length);
+    await expect(page.locator("#staff [data-bar='94'] .fermata")).toHaveCount(1);
+    await page.locator("#ensemble summary").click();
+    await page.getByRole("button", { name: "Everyone except " + part }).click();
+    await expect(page.locator(`#mix-tracks input[value="${part}"]`)).not.toBeChecked();
+    await expect(page.locator("#mix-tracks input:checked")).toHaveCount(11);
+    await page.locator("#phrase").selectOption(String(i));
+    await page.locator("#play-mix").click();
+    await expect(page.locator("#verdict")).toHaveText("Sing with the ensemble.");
+    await select.selectOption("tenor");
+    await expect(page.locator("#progress")).toHaveText("No recall marks yet");
+    await expect(page.locator("#tempo-out")).toHaveText("88 BPM");
+    await select.selectOption(part);
+    await expect(page).toHaveURL(new RegExp("part=" + part));
+    await expect(page.locator("#progress")).toHaveText("One recall day");
+    await page.reload();
+    await expect(page.locator("#phrase")).toHaveValue(String(i));
+    await expect(page.locator("#progress")).toHaveText("One recall day");
+  });
+}
+
+test("change voice while the microphone is preparing and keep the returning tenor's settings", async ({ page }) => {
+  await instrument(page);
+  await tempo(page, 104);
+  await page.locator("#phrase").selectOption("22");
+  await page.route("**/audio/detector.wasm", async route => {
+    await new Promise(resolve => setTimeout(resolve, 700));
+    await route.continue().catch(() => {});
+  });
+  await page.locator("#sing").click();
+  await expect.poll(() => page.evaluate(() => window.audioProbe.requests)).toBe(1);
+  await page.getByLabel("Voice part").selectOption("bass");
+  await expect(page.locator("#staff [data-beat]").first()).toHaveAttribute("data-midi", "50");
+  await expect(page.locator("#bar-replay")).toBeHidden();
+  await expect(page.locator("#verdict")).toHaveText("Hear it, then sing it back.");
+  await page.getByLabel("Voice part").selectOption("tenor");
+  await expect(page.locator("#phrase")).toHaveValue("22");
+  await expect(page.locator("#tempo-out")).toHaveText("104 BPM");
+  await expect(page.locator("#progress")).toHaveText("No recall marks yet");
 });

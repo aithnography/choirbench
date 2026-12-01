@@ -127,7 +127,12 @@ def main():
     for beat, timestamp in [(12, 8), (44, 26), (130, 77), (265, 154), (349, 201), (367, 211)]:
         if abs(full[beat * DIVISIONS] - timestamp) > 1.4:
             raise ValueError(f"Caption check failed at beat {beat}")
-    phrases = json.loads((PUBLIC / "score/hallelujah-tenor.json").read_text())["phrases"]
+    for part in ("tenor", "soprano", "alto", "bass"):
+        write_windows(part, full, bass)
+
+
+def write_windows(part, full, bass):
+    phrases = json.loads((PUBLIC / f"score/hallelujah-{part}.json").read_text())["phrases"]
     windows = []
     for phrase in phrases:
         i, j = [round(phrase[key] * DIVISIONS) for key in ("startBeat", "endBeat")]
@@ -139,7 +144,7 @@ def main():
         })
     # Include the final resonance up to the quiet interval before applause.
     windows[-1]["end"] = 221.25
-    (PERFORMANCE / "phrases.json").write_text(json.dumps(windows, indent=2) + "\n")
+    (PERFORMANCE / ("phrases.json" if part == "tenor" else part + ".json")).write_text(json.dumps(windows, indent=2) + "\n")
     print(f"Validated {len(windows)} listening windows against two score alignments and six external cues.")
 
 

@@ -97,7 +97,8 @@ export function systemsFor(score, passage, figure) {
         score.phrases[i + 1] &&
         end !== score.phrases[i + 1].startBeat);
     systems.push(
-      (ordinary ? "staves/" : "systems/") + String(i + 1).padStart(2, "0"),
+      (score.partId === "tenor" ? "" : score.partId + "/") +
+        (ordinary ? "staves/" : "systems/") + String(i + 1).padStart(2, "0"),
     );
   }
   return systems;

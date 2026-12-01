@@ -6,7 +6,7 @@
 """Render ChoirBench's rehearsal excerpts offline from Joshua Koo's Mutopia edition."""
 import json
 import re
-import sys
+import argparse
 from dataclasses import dataclass, replace
 from pathlib import Path
 from xml.etree import ElementTree as ET
@@ -35,13 +35,16 @@ class Event:
     syl: dict | None = None
 
 
-def parse_engraving(source, notes):
-    """Read the small, single-voice LilyPond subset actually used in the engraved tenor."""
+def parse_engraving(source, notes, part):
+    """Independently recover the written voice and syllable positions from LilyPond."""
     tokens = source.split(r"\time 4/4", 1)[1].split(r"\bar", 1)[0]
     tokens = re.sub(r"%[^\n]*", "", tokens).replace(r"-\fermata", "!")
+    tokens = tokens.replace(r"\clef bass", "").replace("|", " | ")
     tokens = re.sub(r"\s+~", "~", tokens)
-    # The first relative note uses middle C minus one octave as its anchor.
-    beat, degree, octave, duration = 0, 0, 3, 1
+    tokens = re.sub(r"\s*\*\s*", "*", tokens)
+    tokens = re.sub(r"\br\s+(\d+)", r"r\1", tokens)
+    anchor = re.search(r"\\relative c([',]*)", source)[1]
+    beat, degree, octave, duration = 0, 0, 3 + anchor.count("'") - anchor.count(","), 1
     events = []
     for token in tokens.split():
         if token == "|":
@@ -65,7 +68,12 @@ def parse_engraving(source, notes):
             events.append(Event(beat, duration, name, midi, bool(sharp), marks, attack))
             beat += duration
 
-    words = source.split("TenorLyrics = ", 1)[1].split("{", 1)[1].split("}", 1)[0].split()
+    words = re.search(r"\w+Lyrics\s*=\s*\\lyricmode\s*\{([^}]+)", source)[1]
+    if part == "alto":
+        words, count = re.subn(r"Herr der Herrn,\s+der Wel -- ten Gott,",
+                               "King of Kings, and Lord of Lords.", words)
+        assert count == 4
+    words = re.sub(r"%[^\n]*", "", words).split()
     underlay = []
     for i, word in enumerate(words):
         if word in {"--", "__"}:
@@ -86,12 +94,17 @@ def parse_engraving(source, notes):
     for e in sounding:
         durations[e.attack] = durations.get(e.attack, 0) + e.duration
     index = 0
+    in_beam = in_slur = False
     for e, note in zip(new_notes, notes, strict=True):
         assert (e.midi, e.beat, durations[e.beat]) == (note["midi"], note["beat"], note["duration"])
-        if note["lyric"] != "—":
+        if not (in_slur or in_beam):
             e.syl = underlay[index]
-            assert e.syl["word"] == note["lyric"]
             index += 1
+        assert (e.syl["word"] if e.syl else "—") == note["lyric"], (part, e.beat, e.syl, note)
+        in_beam = (in_beam or "[" in e.marks) and "]" not in e.marks
+        in_slur = (in_slur or "(" in e.marks) and ")" not in e.marks
+    assert [w["word"] for w in underlay[index:]] in ([], ["Hal", "le", "lu", "jah!"])
+    assert beat == 376 and "!" in new_notes[-1].marks
     return events
 
 
@@ -125,13 +138,15 @@ def excerpt_levels(events, marks, courtesy):
     return levels
 
 
-def make_mei(events, levels, index):
+def make_mei(events, levels, index, part):
     doc = ET.Element("mei", xmlns="http://www.music-encoding.org/ns/mei", meiversion="5.0")
     element(doc, "meiHead")
     score = element(element(element(element(doc, "music"), "body"), "mdiv"), "score")
     spec = element(score, "scoreDef", **{"meter.count": 4, "meter.unit": 4, "key.sig": "2s"})
-    element(element(spec, "staffGrp"), "staffDef", n=1, lines=5, **{
-        "clef.shape": "G", "clef.line": 2, "clef.dis": 8, "clef.dis.place": "below"})
+    clef = {"clef.shape": "F", "clef.line": 4} if part == "bass" else {"clef.shape": "G", "clef.line": 2}
+    if part == "tenor":
+        clef.update({"clef.dis": 8, "clef.dis.place": "below"})
+    element(element(spec, "staffGrp"), "staffDef", n=1, lines=5, **clef)
     section = element(score, "section")
     bars, ends, pointers = {}, {}, {}
     tie_start = slur_start = beam = None
@@ -199,7 +214,7 @@ def make_mei(events, levels, index):
     return ET.tostring(doc, encoding="unicode"), pointers
 
 
-def annotate(svg, events, levels, phrase, index):
+def annotate(svg, events, levels, phrase, index, part):
     root = ET.fromstring(svg)
     _x, _y, width, height = root.get("viewBox").split()
     root.set("width", width)
@@ -207,10 +222,11 @@ def annotate(svg, events, levels, phrase, index):
     root.set("role", "img")
     root.set("aria-labelledby", f"p{index}-title p{index}-desc")
     for pos, (tag, content) in enumerate((
-        ("title", f"Tenor · {phrase['title']}"),
+        ("title", f"{part.title()} · {phrase['title']}"),
         ("desc", f"{phrase['text']} Handel, Messiah, Hallelujah. "
-                 "Octave treble clef. D major, four quarter beats per measure. "
-                 "Public-domain Mutopia edition by Joshua Koo. Tenor dynamics from Prout, Novello, 1902."),
+                 f"{dict(tenor='Octave treble', bass='Bass').get(part, 'Treble')} clef. "
+                 "D major, four quarter beats per measure. "
+                 f"Public-domain Mutopia edition by Joshua Koo. {part.title()} dynamics from Prout, Novello, 1902."),
     )):
         item = ET.Element(f"{{{SVG}}}{tag}", id=f"p{index}-{tag}")
         item.text = content
@@ -250,9 +266,10 @@ def annotate(svg, events, levels, phrase, index):
     return ET.tostring(root, encoding="unicode") + "\n"
 
 
-def main():
-    score = json.loads((SCORE / "hallelujah-tenor.json").read_text())
-    events = parse_engraving((SCRIPTS / "engrave-source.ly").read_text(), score["notes"])
+def engrave(part, printable):
+    score = json.loads((SCORE / f"hallelujah-{part}.json").read_text())
+    source = "engrave-source.ly" if part == "tenor" else part + ".ly"
+    events = parse_engraving((SCRIPTS / source).read_text(), score["notes"], part)
     engraver = verovio.toolkit()
     engraver.setOptions({
         "breaks": "none", "adjustPageHeight": True, "adjustPageWidth": True,
@@ -260,8 +277,9 @@ def main():
         "header": "none", "footer": "none", "scale": 50, "svgViewBox": True,
         "xmlIdChecksum": True, "smuflTextFont": "none",
     })
-    marks = json.loads((SCORE / "tenor-dynamics.json").read_text())["marks"]
-    if "--print-pages" in sys.argv:
+    marks = json.loads((SCORE / f"{part}-dynamics.json").read_text())["marks"]
+    assert all(any(n["beat"] == m["beat"] for n in score["notes"]) for m in marks)
+    if printable:
         # Standard automatic system breaks for a continuous, printable part.
         engraver.setOptions({
             "breaks": "auto", "adjustPageHeight": False, "adjustPageWidth": False,
@@ -269,15 +287,15 @@ def main():
             "pageMarginLeft": 16, "pageMarginRight": 16,
             "spacingSystem": 8, "mnumInterval": 0, "justifyVertically": False,
         })
-        mei, _ = make_mei(events, {m["beat"]: m for m in marks}, "print")
+        mei, _ = make_mei(events, {m["beat"]: m for m in marks}, "print", part)
         if not engraver.loadData(mei):
-            raise ValueError("Could not engrave printable tenor part")
+            raise ValueError(f"Could not engrave printable {part} part")
         print(json.dumps([engraver.renderToSVG(i + 1) for i in range(engraver.getPageCount())]))
         return
     phrases = score["phrases"]
     for folder in ("staves", "systems"):
-        target = SCORE / folder
-        target.mkdir(exist_ok=True)
+        target = (SCORE if part == "tenor" else SCORE / part) / folder
+        target.mkdir(exist_ok=True, parents=True)
         for i, phrase in enumerate(phrases):
             start, end = phrase["startBeat"], phrase["endBeat"]
             if folder == "systems":
@@ -285,13 +303,18 @@ def main():
                 end = phrases[i + 1]["startBeat"] if i + 1 < len(phrases) else score["totalBeats"]
             excerpt = fragment(events, start, end)
             levels = excerpt_levels(excerpt, marks, courtesy=folder == "staves")
-            mei, pointers = make_mei(excerpt, levels, i + 1)
+            mei, pointers = make_mei(excerpt, levels, i + 1, part)
             if not engraver.loadData(mei) or engraver.getPageCount() != 1:
                 raise ValueError(f"Could not render {phrase['title']}")
             raw = engraver.renderToSVG(1)
-            svg = annotate(raw, pointers, levels, phrase, i + 1)
+            svg = annotate(raw, pointers, levels, phrase, i + 1, part)
             (target / f"{i + 1:02}.svg").write_text(svg)
 
 
 if __name__ == "__main__":
-    main()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--part", choices=["soprano", "alto", "tenor", "bass"])
+    parser.add_argument("--print-pages", action="store_true")
+    args = parser.parse_args()
+    for part in ([args.part or "tenor"] if args.part or args.print_pages else ["soprano", "alto", "tenor", "bass"]):
+        engrave(part, args.print_pages)

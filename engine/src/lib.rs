@@ -135,7 +135,8 @@ pub extern "C" fn estimate() -> f32 {
     let mut sum = 0.;
     let mut before = 1.;
     let mut previous = 1.;
-    let min_lag = (e.rate / 780.) as usize;
+    // Include the soprano's A5 (880 Hz) with room for sharp intonation.
+    let min_lag = (e.rate / 1050.) as usize;
     for lag in 1..=e.lag_max {
         // Centre every lag comparison on the same acoustic instant.
         let a = start + (e.lag_max - lag) / 2;

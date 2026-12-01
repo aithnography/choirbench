@@ -368,8 +368,8 @@ function assessNotes({
       "pitch",
       "retry",
       octave < 0
-        ? "You sang an octave below the tenor line."
-        : "You sang an octave above the tenor line.",
+        ? "You sang an octave below the written line."
+        : "You sang an octave above the written line.",
       "Play the starting note, match its register, then sing the phrase.",
     );
   const missing = checks.find((c) => !heard.includes(c));

@@ -1,4 +1,5 @@
 import { noteName } from "./practice.js";
+import { parts } from "./parts.js";
 
 const scores = new Map();
 function loadStaff(file) {
@@ -53,11 +54,13 @@ export function describeNote(
   beatsPerBar = 4,
   written = note.beat,
   length = note.duration,
+  part = "tenor",
 ) {
   const name = noteName(note.midi),
     letter = name[0];
-  const writtenOctave = Math.floor(note.midi / 12);
-  const steps = 7 * writtenOctave + "CDEFGAB".indexOf(letter) - 30; // E4 is the bottom treble line.
+  const writtenOctave = Math.floor(note.midi / 12) - (part === "tenor" ? 0 : 1);
+  // Diatonic steps above the bottom line, E4 in treble or G2 in bass.
+  const steps = 7 * writtenOctave + "CDEFGAB".indexOf(letter) - (part === "bass" ? 18 : 30);
   const positions = [
     "just below the bottom line",
     "on the bottom line",
@@ -107,7 +110,7 @@ export function describeNote(
   );
 }
 const symbols = {
-  clef: "Octave treble clef · Read the usual treble positions. The small 8 tells tenors to sing an octave lower.",
+  clef: "Clef",
   keySig:
     "D major · The two sharps make every F and C sharp unless a printed accidental changes it.",
   meterSig: "4/4 time · Count four quarter-note beats in each complete bar.",
@@ -122,7 +125,8 @@ const selectable =
   Object.keys(symbols)
     .map((name) => "g." + name)
     .join(",");
-function symbolText(group) {
+function symbolText(group, part) {
+  if (group.classList.contains("clef")) return parts[part].clef;
   if (group.classList.contains("dynam")) {
     const mark = group.dataset.dynamic;
     const meaning = {
@@ -138,7 +142,7 @@ function symbolText(group) {
       ". " +
       (group.dataset.courtesy === "true"
         ? "This marking continues from bar " + bar + " in the Novello score."
-        : "Marked in the Novello tenor part at bar " + bar + ".")
+        : "Marked in the Novello " + part + " part at bar " + bar + ".")
     );
   }
   if (group.classList.contains("rest") || group.classList.contains("mRest")) {
@@ -159,7 +163,8 @@ function symbolText(group) {
 }
 
 export class Staff {
-  constructor(viewport, onPick, onExplain) {
+  constructor(viewport, onPick, onExplain, part = "tenor") {
+    this.part = part;
     this.viewport = viewport;
     this.onPick = onPick;
     this.onExplain = onExplain;
@@ -201,7 +206,7 @@ export class Staff {
     if (!group.hasAttribute("data-beat")) {
       this.tabStop(group);
       this.clear("selected");
-      this.onExplain(symbolText(group));
+      this.onExplain(symbolText(group, this.part));
       return;
     }
     const note = this.notes.find((n) => n.beat === Number(group.dataset.beat));
@@ -216,6 +221,7 @@ export class Staff {
         4,
         Number(group.dataset.writtenBeat),
         Number(group.dataset.writtenDuration),
+        this.part,
       ),
       Number(group.dataset.writtenBeat),
     );
@@ -249,7 +255,7 @@ export class Staff {
         g.setAttribute("tabindex", "-1");
         g.setAttribute("role", "button");
         if (!g.hasAttribute("data-beat"))
-          g.setAttribute("aria-label", symbolText(g));
+          g.setAttribute("aria-label", symbolText(g, this.part));
       }
       this.needsHitAreas = true;
       this.segments = [...this.viewport.querySelectorAll("[data-beat]")].map(
@@ -291,6 +297,7 @@ export class Staff {
             4,
             s.written,
             Number(s.element.dataset.writtenDuration),
+            this.part,
           ),
         );
       } else {

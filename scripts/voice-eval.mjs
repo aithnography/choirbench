@@ -10,11 +10,32 @@ import { pathToFileURL } from 'node:url';
 import { Analyzer } from '../public/audio/analyzer.js';
 
 // To reproduce a historical scorer, pass its local ES module as argument 3.
-const scoringModule = process.argv[3] ? pathToFileURL(resolve(process.argv[3])) : new URL('../public/practice.js', import.meta.url);
+const newParts = process.argv.includes('--new-parts');
+const historicalScorer = process.argv.slice(3).find(arg => arg !== '--new-parts');
+const scoringModule = historicalScorer ? pathToFileURL(resolve(historicalScorer)) : new URL('../public/practice.js', import.meta.url);
 const { evaluate, findAttacks, median } = await import(scoringModule);
 
 const archive = 'https://zenodo.org/records/2649950/files/ChoralSingingDataset.zip';
-const tracks = [
+const tracks = newParts ? [
+  {
+    id: 'CSD_ER_soprano_1',
+    wav: [308597226, 19799603, '5ce4501af99277e0d84f3ae3fa8382b344446123384c2d69342f17afde167b3c'],
+    notes: [1071131313, 3024, 'ac7a7689166c94f3631c5372a924e644574d691f360b3f79a4d52590b7edca13'],
+    f0: [328396947, 265810, 'e0f5fcb8648daafb4f99cc4f093823933d0f8c356ce8e89612a09ea701e3f96d'],
+  },
+  {
+    id: 'CSD_ER_alto_1',
+    wav: [20958543, 20308923, '4053e48288a8c4baaddf57f2d4fa5f9587670a7bce402d3f0cf26f75094bc3d6'],
+    notes: [20430310, 1689, '1410aaacf2351cb72d8745defd4074fc89c4e16db3b56452944fe6732de3e67e'],
+    f0: [41267581, 262831, '0c20ec64a5438ed245b25887e05287dc2fedac23c17c056780ec4a125a04365d'],
+  },
+  {
+    id: 'CSD_ER_bass_1',
+    wav: [288165184, 20171416, '3c02640eb09cd631ff12ba77f02442f33ac6b722c86d7b137e5870dd4bd622ba'],
+    notes: [1071128719, 2471, '8e9d67eb2202537620cf4014700cace0ed7110ab90b7a1145195032c5e1e9208'],
+    f0: [308336715, 260392, '9e7b39e22afaa8c0cc44725316e23feeb43991e2f67e8cfdecc88bb70d7e71c0'],
+  },
+] : [
   {
     id: 'CSD_ER_tenor_1',
     wav: [205853079, 20823740, '22e53dde7a6ff47f1e27435922fe2ff33a76cec11a8511c8a21d43f6c5ea73b8'],
@@ -42,7 +63,7 @@ const tracks = [
 ];
 
 const cache = process.argv[2];
-if (!cache) throw new Error('Provide a directory for the four optional research recordings.');
+if (!cache) throw new Error('Provide a local cache directory for the optional research recordings.');
 await mkdir(cache, { recursive: true });
 
 // Bounded requests avoid very large partial responses on long research tracks.

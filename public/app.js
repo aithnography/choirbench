@@ -14,6 +14,7 @@ import { EnsembleTake } from "./audio/mixer.js";
 import { entranceWindow, assessEntrance } from "./entrances.js";
 import { shortPlan, updateTrouble } from "./short-practice.js";
 import { Staff } from "./notation.js";
+import { parts } from "./parts.js";
 import { largerPassage, practicePassages, systemsFor } from "./passages.js";
 import { dueDay, nextReview, practiceDay, reviewDate } from "./reviews.js";
 import { Session } from "./audio/session.js";
@@ -31,7 +32,8 @@ import {
 const $ = (id) => document.getElementById(id);
 const replay = new ReplayPanel($("bar-replay"), $("keep-take"));
 const focusButtons = [...document.querySelectorAll("[data-focus]")];
-const namespace = "choirbench.v1";
+const baseNamespace = "choirbench.v1";
+let namespace = baseNamespace;
 function load(key, fallback) {
   try {
     return JSON.parse(localStorage.getItem(namespace + key)) ?? fallback;
@@ -44,6 +46,32 @@ function save(key, value) {
     localStorage.setItem(namespace + key, JSON.stringify(value));
   } catch {}
 }
+const requested = new URL(location.href).searchParams.get("part") ?? load(".part", "tenor");
+const voice = Object.hasOwn(parts, requested) ? requested : "tenor";
+save(".part", voice);
+// Keep every original tenor key. Other parts have separate settings and history.
+if (voice !== "tenor") namespace += "." + voice;
+const selector = $("part");
+for (const [id, part] of Object.entries(parts))
+  selector.add(new Option(part.name, id, id === voice, id === voice));
+$("sheet").href = "./score/hallelujah-" + voice + "-marked.pdf";
+$("staff").setAttribute("aria-label", "Engraved " + voice + " part");
+$("bars").textContent = parts[voice].name + " line";
+$("clef-help").textContent = parts[voice].clef;
+document.querySelector('[data-mix="solo"]').textContent = parts[voice].name + " only";
+document.querySelector('[data-mix="others"]').textContent = "Everyone except " + voice;
+selector.onchange = () => {
+  const next = selector.value;
+  if (!Object.hasOwn(parts, next) || next === voice) return;
+  stopAudition();
+  if (session) finish();
+  const url = new URL(location.href);
+  url.searchParams.set("part", voice);
+  window.history.replaceState(null, "", url);
+  url.searchParams.set("part", next);
+  location.assign(url);
+};
+window.addEventListener("pageshow", () => { selector.value = voice; });
 let score,
   passages,
   phrase,
@@ -88,12 +116,13 @@ function explainSymbol(text) {
   $("note-detail").hidden = false;
 }
 replay.onClear = () => setDisplay(display);
-const staff = new Staff($("staff"), auditionNote, explainSymbol);
+const staff = new Staff($("staff"), auditionNote, explainSymbol, voice);
 const ensemble = new EnsemblePanel(
   $("ensemble"),
-  load(".mix", ["tenor"]),
+  load(".mix", [voice]),
   (ids) => save(".mix", ids),
   () => start("mix"),
+  voice,
 );
 function stopAudition() {
   replay.stop();
@@ -483,7 +512,7 @@ function reset() {
           [...new Set(notes.map((n) => n.dynamic).filter(Boolean))]
             .map((m) => m + " (" + dynamicNames[m] + ")")
             .join(", ") +
-          " in the tenor score. " +
+          " in the " + voice + " score. " +
           (levelProfile
             ? "Keep the same mic position as your reference."
             : "Choose Set my p, f, ff to measure your own reference levels.")
@@ -697,7 +726,7 @@ $("hear-concert").onclick = () => {
     finish();
     setMessage(
       "Ready when you are.",
-      "Sing the tenor phrase after the four-count.",
+      "Sing the " + voice + " phrase after the four-count.",
     );
   };
   const failed = () => {
@@ -946,7 +975,7 @@ function showReview(review, frames, noiseDb, scheduled, day) {
     } else if (review.stage !== "pitch") {
       title = "You sang the whole chorus at " + bpm() + " BPM.";
       detail =
-        "All 29 phrases, from the opening rests to the final Hallelujah." +
+        "All " + score.phrases.length + " phrases, from the opening rests to the final Hallelujah." +
         (nextDate ? " Next review · " + nextDate + "." : "");
     }
   }
@@ -1200,10 +1229,10 @@ async function start(mode) {
       } else if (mix) {
         title = "Sing with the ensemble.";
         detail =
-          "Follow the tenor staff. You can add or remove a part as you sing.";
+          "Follow the " + voice + " staff. You can add or remove a part as you sing.";
       } else {
         title = listening
-          ? "Listen to the tenor line."
+          ? "Listen to the " + voice + " line."
           : "Starting pitch · " + noteName(notes[0].midi);
         detail = listening
           ? "Follow the syllables and listen for the spaces between them."
@@ -1267,7 +1296,7 @@ async function start(mode) {
     setMessage(
       denied ? "Microphone access is off." : "Audio could not start.",
       denied
-        ? "Allow the microphone in your browser to sing, or listen to the tenor line."
+        ? "Allow the microphone in your browser to sing, or listen to the " + voice + " line."
         : error.message || "Check your input device and try again.",
       { text: "Hear phrase", fn: () => start("listen") },
     );
@@ -1671,7 +1700,7 @@ window.addEventListener("resize", () => {
 });
 try {
   const [part, dynamics] = await Promise.all(
-    ["hallelujah-tenor.json", "tenor-dynamics.json"].map(async (file) => {
+    ["hallelujah-" + voice + ".json", voice + "-dynamics.json"].map(async (file) => {
       const r = await fetch("./score/" + file);
       if (!r.ok) throw new Error("Score unavailable");
       return r.json();
@@ -1679,7 +1708,7 @@ try {
   );
   score = part;
   applyMarkings(score.notes, dynamics.marks);
-  ensemble.tenorMarkings = dynamics.marks;
+  ensemble.markings = dynamics.marks;
   passages = practicePassages(score);
   $("phrase").replaceChildren();
   for (const [i, p] of passages.entries()) {
@@ -1700,7 +1729,7 @@ try {
   for (const id of ["sing", "listen", "starting"]) $(id).disabled = false;
 } catch {
   setMessage(
-    "The tenor score could not load.",
+    "The " + voice + " score could not load.",
     "Check your connection and reload the page.",
   );
 }

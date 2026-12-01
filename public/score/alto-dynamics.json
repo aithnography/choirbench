@@ -1,0 +1,44 @@
+{
+  "edition": "Ebenezer Prout, Novello vocal score (1902), no. 44, pp. 149\u2013157, plate 8332",
+  "source": "https://urresearch.rochester.edu/institutionalPublicationPublicView.action?institutionalItemVersionId=17090",
+  "sourcePdf": "https://urresearch.rochester.edu/fileDownloadForInstitutionalItem.action?itemFileId=54135&itemId=17352#page=159",
+  "marks": [
+    {
+      "beat": 12,
+      "mark": "f",
+      "page": 149
+    },
+    {
+      "beat": 131,
+      "mark": "p",
+      "page": 152,
+      "printed": "(p)"
+    },
+    {
+      "beat": 147,
+      "mark": "f",
+      "page": 152
+    },
+    {
+      "beat": 181,
+      "mark": "f",
+      "page": 153
+    },
+    {
+      "beat": 266,
+      "mark": "ff",
+      "page": 155
+    },
+    {
+      "beat": 278.5,
+      "mark": "f",
+      "page": 155
+    },
+    {
+      "beat": 294,
+      "mark": "ff",
+      "page": 155
+    }
+  ],
+  "hairpins": []
+}

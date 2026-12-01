@@ -9,21 +9,22 @@ async function catalog(section) {
 }
 
 export class EnsemblePanel {
-  constructor(panel, saved, save, play) {
+  constructor(panel, saved, save, play, part) {
+    this.part = part;
     this.panel = panel;
     this.playButton = panel.querySelector("#play-mix");
     this.concertButton = panel.querySelector("#hear-concert");
     this.status = panel.querySelector("#mix-status");
     this.controls = panel.querySelector("#mix-tracks");
     this.presets = [...panel.querySelectorAll("[data-mix]")];
-    this.selected = new Set(Array.isArray(saved) ? saved : ["tenor"]);
+    this.selected = new Set(Array.isArray(saved) ? saved : [part]);
     this.save = save;
     this.playButton.onclick = play;
     for (const button of this.presets) {
       button.onclick = () => {
         for (const input of this.controls.querySelectorAll("input")) {
           const wanted =
-            (input.value === "tenor") === (button.dataset.mix === "solo");
+            (input.value === part) === (button.dataset.mix === "solo");
           if (input.checked !== wanted) input.click();
         }
       };
@@ -32,7 +33,8 @@ export class EnsemblePanel {
       if (panel.open) {
         this.load().catch(() => {});
         if (!this.concertInfo) {
-          this.concertInfo = fetch(new URL("performance/phrases.json", root))
+          const cueFile = part === "tenor" ? "phrases" : part;
+          this.concertInfo = fetch(new URL("performance/" + cueFile + ".json", root))
             .then((response) =>
               response.ok ? response.json() : Promise.reject(),
             )
@@ -79,7 +81,7 @@ export class EnsemblePanel {
       .then(([voices, instruments]) => {
         this.tracks = [...voices, ...instruments];
         if (this.marks)
-          applyMarkings(voices.find((v) => v.id === "tenor").notes, this.marks);
+          applyMarkings(voices.find((v) => v.id === this.part).notes, this.marks);
         const groups = new Map();
         for (const track of this.tracks) {
           const group = voices.includes(track)
@@ -158,10 +160,10 @@ export class EnsemblePanel {
     }
     this.refresh();
   }
-  set tenorMarkings(marks) {
+  set markings(marks) {
     this.marks = marks;
-    const tenor = this.tracks?.find((track) => track.id === "tenor");
-    if (tenor) applyMarkings(tenor.notes, marks);
+    const voice = this.tracks?.find((track) => track.id === this.part);
+    if (voice) applyMarkings(voice.notes, marks);
   }
   async prepare(context, phrase, bpm) {
     const take = (this.take = new EnsembleTake(

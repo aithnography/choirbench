@@ -1,0 +1,562 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 766 104" version="1.1" overflow="visible" id="n19j3wns" width="766" height="104" role="img" aria-labelledby="p9-title p9-desc">
+   <title id="p9-title">Soprano · Bar 27 · Hallelujah</title><desc id="p9-desc">Hallelujah! Hallelujah! Hallelujah! Hallelujah! Hallelujah! Handel, Messiah, Hallelujah. Treble clef. D major, four quarter beats per measure. Public-domain Mutopia edition by Joshua Koo. Soprano dynamics from Prout, Novello, 1902.</desc><desc>Engraved by Verovio 6.4.1-fbe8f46</desc>
+   <defs>
+      <g id="E050-n19j3wns">
+         <path transform="scale(1,-1)" d="M441 -245c-23 -4 -48 -6 -76 -6c-59 0 -102 7 -130 20c-88 42 -150 93 -187 154c-26 44 -43 103 -48 176c0 6 -1 13 -1 19c0 54 15 111 45 170c29 57 65 106 110 148s96 85 153 127c-3 16 -8 46 -13 92c-4 43 -5 73 -5 89c0 117 16 172 69 257c34 54 64 82 89 82 c21 0 43 -30 69 -92s39 -115 41 -159v-15c0 -109 -21 -162 -67 -241c-13 -20 -63 -90 -98 -118c-13 -9 -25 -19 -37 -29l31 -181c8 1 18 2 28 2c58 0 102 -12 133 -35c59 -43 92 -104 98 -184c1 -7 1 -15 1 -22c0 -123 -87 -209 -181 -248c8 -57 17 -110 25 -162 c5 -31 6 -58 6 -80c0 -30 -5 -53 -14 -70c-35 -64 -88 -99 -158 -103c-5 0 -11 -1 -16 -1c-37 0 -72 10 -108 27c-50 24 -77 59 -80 105v11c0 29 7 55 20 76c18 28 45 42 79 44h6c49 0 93 -42 97 -87v-9c0 -51 -34 -86 -105 -106c17 -24 51 -36 102 -36c62 0 116 43 140 85 c9 16 13 41 13 74c0 20 -1 42 -5 67c-8 53 -18 106 -26 159zM461 939c-95 0 -135 -175 -135 -286c0 -24 2 -48 5 -71c50 39 92 82 127 128c40 53 60 100 60 140v8c-4 53 -22 81 -55 81h-2zM406 119l54 -326c73 25 110 78 110 161c0 7 0 15 -1 23c-7 95 -57 142 -151 142h-12 zM382 117c-72 -2 -128 -47 -128 -120v-7c2 -46 43 -99 75 -115c-3 -2 -7 -5 -10 -10c-70 33 -116 88 -123 172v11c0 68 44 126 88 159c23 17 49 29 78 36l-29 170c-21 -13 -52 -37 -92 -73c-50 -44 -86 -84 -109 -119c-45 -69 -67 -130 -67 -182v-13c5 -68 35 -127 93 -176 s125 -73 203 -73c25 0 50 3 75 9c-19 111 -36 221 -54 331z" />
+      </g>
+      <g id="E262-n19j3wns">
+         <path transform="scale(1,-1)" d="M136 186v169h17v-164l44 14v-91l-44 -14v-165l44 12v-91l-44 -13v-155h-17v150l-76 -22v-155h-17v149l-43 -13v90l43 14v167l-43 -14v92l43 13v169h17v-163zM60 73v-167l76 22v168z" />
+      </g>
+      <g id="E084-n19j3wns">
+         <path transform="scale(1,-1)" d="M20 -78c84 97 114 180 134 329h170c-13 -32 -82 -132 -99 -151l-84 -97c-33 -36 -59 -63 -80 -81h162v102l127 123v-225h57v-39h-57v-34c0 -43 19 -65 57 -65v-34h-244v36c48 0 60 26 60 70v27h-203v39z" />
+      </g>
+      <g id="E0A4-n19j3wns">
+         <path transform="scale(1,-1)" d="M0 -39c0 68 73 172 200 172c66 0 114 -37 114 -95c0 -84 -106 -171 -218 -171c-64 0 -96 30 -96 94z" />
+      </g>
+      <g id="E243-n19j3wns">
+         <path transform="scale(1,-1)" d="M216 730c-5 8 -10 13 -11 16l-4 10c0 3 2 5 5 5s7 -2 13 -7c35 -42 57 -101 57 -172c0 -34 -6 -65 -17 -94c10 -31 17 -64 17 -96c0 -104 -60 -183 -122 -241c-63 -59 -57 -53 -61 -56c-38 -34 -63 -95 -71 -95h-22v190v190c40 7 69 11 87 16c116 36 175 111 175 197 c0 44 -15 91 -46 137zM248 463c-23 -48 -58 -89 -94 -122c-63 -59 -57 -53 -61 -56c-30 -27 -44 -71 -53 -88c20 3 36 6 47 9c88 27 168 95 168 200c0 19 -3 39 -7 57z" />
+      </g>
+      <g id="E241-n19j3wns">
+         <path transform="scale(1,-1)" d="M179 646c-4 8 -17 30 -18 33l-4 10c0 3 2 5 5 5s7 -2 13 -7c23 -33 46 -81 66 -132c22 -57 35 -125 35 -163c0 -104 -60 -183 -122 -241c-63 -59 -57 -53 -61 -56c-38 -34 -63 -95 -71 -95h-22v190c40 7 69 11 87 16c88 27 168 95 168 200c0 30 -12 89 -30 138 c-17 47 -31 73 -46 102z" />
+      </g>
+      <g id="E4E6-n19j3wns">
+         <path transform="scale(1,-1)" d="M0 123c7 34 33 56 69 60c29 -3 43 -9 53 -29c4 -8 7 -15 10 -22c0 -21 -1 -25 -11 -35c-5 -8 -18 -14 -40 -20l12 -3l15 -1c44 0 97 26 122 56c10 11 18 26 24 42c7 1 15 2 22 3l-140 -424h-36l111 330c-10 -6 -27 -12 -53 -16l-52 -8h-10l-20 1c-1 0 -8 3 -21 6 c-37 9 -55 28 -55 60z" />
+      </g>
+      <g id="E242-n19j3wns">
+         <path transform="scale(1,-1)" d="M206 -748c32 48 49 100 49 149c0 89 -55 168 -168 203c-18 5 -47 9 -87 16v190v190h22c8 0 33 -61 71 -95c4 -3 -2 3 61 -56c62 -58 122 -137 122 -241c0 -32 -7 -65 -17 -96c11 -29 17 -60 17 -94c0 -71 -32 -148 -67 -190c-6 -5 -10 -7 -13 -7s-5 2 -5 5l4 10 c1 3 6 8 11 16zM248 -463c4 18 7 38 7 57c0 105 -80 173 -168 200c-11 3 -27 6 -47 9c9 -17 23 -61 53 -88c4 -3 -2 3 61 -56c36 -33 71 -74 94 -122z" />
+      </g>
+      <g id="E240-n19j3wns">
+         <path transform="scale(1,-1)" d="M179 -646c15 29 29 55 46 102c18 49 30 108 30 138c0 105 -80 173 -168 200c-18 5 -47 9 -87 16v190h22c8 0 33 -61 71 -95c4 -3 -2 3 61 -56c62 -58 122 -137 122 -241c0 -38 -13 -106 -35 -163c-20 -51 -43 -99 -66 -132c-6 -5 -10 -7 -13 -7s-5 2 -5 5l4 10 c1 3 14 25 18 33z" />
+      </g>
+   </defs>
+   <style type="text/css">#n19j3wns g.ending, #n19j3wns g.fing, #n19j3wns g.reh, #n19j3wns g.tempo {font-weight:bold;}#n19j3wns g.dir, #n19j3wns g.dynam, #n19j3wns g.mNum {font-style:italic;}#n19j3wns g.label {font-weight:normal;}#n19j3wns ellipse, #n19j3wns path, #n19j3wns polygon, #n19j3wns polyline, #n19j3wns rect {stroke:currentColor}#n19j3wns g.cursor {fill:dodgerblue; color:dodgerblue;}#n19j3wns g.cursor.chord {fill:limegreen; color:limegreen;}#n19j3wns g.placeholder {visibility:hidden}</style>
+   <svg class="definition-scale" color="inherit" font-family="Times, serif" viewBox="0 0 15320 2080" fill="currentColor">
+      <g class="page-margin" transform="translate(200, 120)">
+         <g id="otgxo0p" class="mdiv pageMilestone" />
+         <g id="p1t59xg7" class="score pageMilestone" />
+         <g id="rij6a6j" class="system">
+            <g id="e14l79w4" class="section placeholder systemMilestone">
+               <ellipse cx="0" cy="0" rx="90" ry="90" />
+            </g>
+            <g id="p9-bar27" class="measure" data-bar="27">
+               <g id="x1446tex" class="mNum autogenerated">
+                  <text y="297" text-anchor="middle" font-size="0px">
+                     <tspan id="ykh6r5z" class="text">
+                        <tspan font-size="324px">27</tspan>
+                     </tspan>
+                  </text>
+               </g>
+               <g id="o4p7nt1" class="staff">
+                  <path d="M0 540 L4018 540" stroke-width="13" />
+                  <path d="M0 720 L4018 720" stroke-width="13" />
+                  <path d="M0 900 L4018 900" stroke-width="13" />
+                  <path d="M0 1080 L4018 1080" stroke-width="13" />
+                  <path d="M0 1260 L4018 1260" stroke-width="13" />
+                  <g id="i4ezeah" class="clef">
+                     <use xlink:href="#E050-n19j3wns" transform="translate(90, 1080) scale(0.72, 0.72)" />
+                  </g>
+                  <g id="j1nek3b" class="keySig">
+                     <g id="kwbmvl8" class="keyAccid">
+                        <use xlink:href="#E262-n19j3wns" transform="translate(735, 540) scale(0.72, 0.72)" />
+                     </g>
+                     <g id="l1stnq2j" class="keyAccid">
+                        <use xlink:href="#E262-n19j3wns" transform="translate(913, 810) scale(0.72, 0.72)" />
+                     </g>
+                  </g>
+                  <g id="m190yty3" class="meterSig">
+                     <use xlink:href="#E084-n19j3wns" transform="translate(1220, 720) scale(0.72, 0.72)" />
+                     <use xlink:href="#E084-n19j3wns" transform="translate(1220, 1080) scale(0.72, 0.72)" />
+                  </g>
+                  <g id="p1ibndfy" class="layer">
+                     <g id="p9-t426" class="note" data-written-beat="106.5" data-written-duration="0.25" aria-label="C sharp 5, Hal" data-beat="106.5" data-midi="73">
+                        <g class="notehead" fill="currentColor">
+                           <use xlink:href="#E0A4-n19j3wns" transform="translate(1782, 810) scale(0.72, 0.72)" />
+                        </g>
+                        <g id="h5r8964" class="stem">
+                           <path d="M1791 838 L1791 1440" stroke-width="18" />
+                           <g id="is6nrl4" class="flag">
+                              <use xlink:href="#E243-n19j3wns" transform="translate(1782, 1440) scale(0.72, 0.72)" />
+                           </g>
+                        </g>
+                        <g id="r1iwxefe" class="accid" />
+                        <g id="s1gkw88m" class="verse">
+                           <g id="t1ylwsse" class="syl">
+                              <text x="1692" y="1761" font-size="0px">
+                                 <tspan id="u1jg6wgr" class="text">
+                                    <tspan font-size="405px">Hal</tspan>
+                                 </tspan>
+                              </text>
+                              <rect x="2312" y="1658" height="22" width="98" />
+                           </g>
+                        </g>
+                     </g>
+                     <g id="p9-t427" class="note" data-written-beat="106.75" data-written-duration="0.25" aria-label="C sharp 5, le" data-beat="106.75" data-midi="73">
+                        <g class="notehead" fill="currentColor">
+                           <use xlink:href="#E0A4-n19j3wns" transform="translate(2550, 810) scale(0.72, 0.72)" />
+                        </g>
+                        <g id="j144pik6" class="stem">
+                           <path d="M2559 838 L2559 1440" stroke-width="18" />
+                           <g id="k1r1c46r" class="flag">
+                              <use xlink:href="#E243-n19j3wns" transform="translate(2550, 1440) scale(0.72, 0.72)" />
+                           </g>
+                        </g>
+                        <g id="w13aj96y" class="accid" />
+                        <g id="x1hgsbcs" class="verse">
+                           <g id="yltlrua" class="syl">
+                              <text x="2460" y="1761" font-size="0px">
+                                 <tspan id="z1iz30m5" class="text">
+                                    <tspan font-size="405px">le</tspan>
+                                 </tspan>
+                              </text>
+                              <rect x="2803" y="1658" height="22" width="98" />
+                           </g>
+                        </g>
+                     </g>
+                     <g id="p9-t428" class="note" data-written-beat="107" data-written-duration="0.5" aria-label="E 5, lu" data-beat="107" data-midi="76">
+                        <g class="notehead" fill="currentColor">
+                           <use xlink:href="#E0A4-n19j3wns" transform="translate(3041, 630) scale(0.72, 0.72)" />
+                        </g>
+                        <g id="li9zaay" class="stem">
+                           <path d="M3050 658 L3050 1260" stroke-width="18" />
+                           <g id="m6zwft6" class="flag">
+                              <use xlink:href="#E241-n19j3wns" transform="translate(3041, 1260) scale(0.72, 0.72)" />
+                           </g>
+                        </g>
+                        <g id="b1komrd0" class="verse">
+                           <g id="c139vypg" class="syl">
+                              <text x="2951" y="1761" font-size="0px">
+                                 <tspan id="d1gdyq1b" class="text">
+                                    <tspan font-size="405px">lu</tspan>
+                                 </tspan>
+                              </text>
+                              <rect x="3317" y="1658" height="22" width="98" />
+                           </g>
+                        </g>
+                     </g>
+                     <g id="p9-t430" class="note" data-written-beat="107.5" data-written-duration="0.5" aria-label="C sharp 5, jah!" data-beat="107.5" data-midi="73">
+                        <g class="notehead" fill="currentColor">
+                           <use xlink:href="#E0A4-n19j3wns" transform="translate(3555, 810) scale(0.72, 0.72)" />
+                        </g>
+                        <g id="n1ppbmw1" class="stem">
+                           <path d="M3564 838 L3564 1440" stroke-width="18" />
+                           <g id="onfnvi2" class="flag">
+                              <use xlink:href="#E241-n19j3wns" transform="translate(3555, 1440) scale(0.72, 0.72)" />
+                           </g>
+                        </g>
+                        <g id="f16lbn20" class="accid" />
+                        <g id="gkxvlyg" class="verse">
+                           <g id="h17arv43" class="syl">
+                              <text x="3465" y="1761" font-size="0px">
+                                 <tspan id="i14fk5g0" class="text">
+                                    <tspan font-size="405px">jah!</tspan>
+                                 </tspan>
+                              </text>
+                           </g>
+                        </g>
+                     </g>
+                  </g>
+               </g>
+               <g id="nti9wui" class="barLine">
+                  <path d="M4005 540 L4005 1260" stroke-width="27" />
+               </g>
+            </g>
+            <g id="p9-bar28" class="measure" data-bar="28">
+               <g id="st6o0zl" class="staff">
+                  <path d="M4018 540 L9126 540" stroke-width="13" />
+                  <path d="M4018 720 L9126 720" stroke-width="13" />
+                  <path d="M4018 900 L9126 900" stroke-width="13" />
+                  <path d="M4018 1080 L9126 1080" stroke-width="13" />
+                  <path d="M4018 1260 L9126 1260" stroke-width="13" />
+                  <g id="t1h72rwv" class="layer">
+                     <g id="p9-t432" class="rest" data-written-beat="108" data-written-duration="0.5" aria-label="Rest">
+                        <use xlink:href="#E4E6-n19j3wns" transform="translate(4198, 900) scale(0.72, 0.72)" />
+                     </g>
+                     <g id="p9-t434" class="note" data-written-beat="108.5" data-written-duration="0.25" aria-label="A 4, Hal" data-beat="108.5" data-midi="69">
+                        <g class="notehead" fill="currentColor">
+                           <use xlink:href="#E0A4-n19j3wns" transform="translate(4648, 990) scale(0.72, 0.72)" />
+                        </g>
+                        <g id="p9sus5x" class="stem">
+                           <path d="M4865 962 L4865 360" stroke-width="18" />
+                           <g id="q1gw84be" class="flag">
+                              <use xlink:href="#E242-n19j3wns" transform="translate(4856, 360) scale(0.72, 0.72)" />
+                           </g>
+                        </g>
+                        <g id="waqqcx4" class="verse">
+                           <g id="xwelgyv" class="syl">
+                              <text x="4288" y="1761" font-size="0px">
+                                 <tspan id="yl4t4xs" class="text">
+                                    <tspan font-size="405px">Hal</tspan>
+                                 </tspan>
+                              </text>
+                              <rect x="4908" y="1658" height="22" width="98" />
+                           </g>
+                        </g>
+                     </g>
+                     <g id="p9-t435" class="note" data-written-beat="108.75" data-written-duration="0.25" aria-label="A 4, le" data-beat="108.75" data-midi="69">
+                        <g class="notehead" fill="currentColor">
+                           <use xlink:href="#E0A4-n19j3wns" transform="translate(5146, 990) scale(0.72, 0.72)" />
+                        </g>
+                        <g id="rddvzzd" class="stem">
+                           <path d="M5363 962 L5363 360" stroke-width="18" />
+                           <g id="s8o02if" class="flag">
+                              <use xlink:href="#E242-n19j3wns" transform="translate(5354, 360) scale(0.72, 0.72)" />
+                           </g>
+                        </g>
+                        <g id="a1c9ar0q" class="verse">
+                           <g id="b1223svz" class="syl">
+                              <text x="5056" y="1761" font-size="0px">
+                                 <tspan id="ci3g6yt" class="text">
+                                    <tspan font-size="405px">le</tspan>
+                                 </tspan>
+                              </text>
+                              <rect x="5399" y="1658" height="22" width="98" />
+                           </g>
+                        </g>
+                     </g>
+                     <g id="p9-t436" class="note" data-written-beat="109" data-written-duration="0.5" aria-label="D 5, lu" data-beat="109" data-midi="74">
+                        <g class="notehead" fill="currentColor">
+                           <use xlink:href="#E0A4-n19j3wns" transform="translate(5642, 720) scale(0.72, 0.72)" />
+                        </g>
+                        <g id="t1djk75i" class="stem">
+                           <path d="M5651 748 L5651 1350" stroke-width="18" />
+                           <g id="uo5u0ym" class="flag">
+                              <use xlink:href="#E241-n19j3wns" transform="translate(5642, 1350) scale(0.72, 0.72)" />
+                           </g>
+                        </g>
+                        <g id="e1pg9ubu" class="verse">
+                           <g id="f1edd87m" class="syl">
+                              <text x="5547" y="1761" font-size="0px">
+                                 <tspan id="g1v99xpt" class="text">
+                                    <tspan font-size="405px">lu</tspan>
+                                 </tspan>
+                              </text>
+                              <rect x="5913" y="1658" height="22" width="98" />
+                           </g>
+                        </g>
+                     </g>
+                     <g id="p9-t438" class="note" data-written-beat="109.5" data-written-duration="0.5" aria-label="A 4, jah!" data-beat="109.5" data-midi="69">
+                        <g class="notehead" fill="currentColor">
+                           <use xlink:href="#E0A4-n19j3wns" transform="translate(6151, 990) scale(0.72, 0.72)" />
+                        </g>
+                        <g id="v1hrlv45" class="stem">
+                           <path d="M6368 962 L6368 360" stroke-width="18" />
+                           <g id="w1uelmld" class="flag">
+                              <use xlink:href="#E240-n19j3wns" transform="translate(6359, 360) scale(0.72, 0.72)" />
+                           </g>
+                        </g>
+                        <g id="i1bo234w" class="verse">
+                           <g id="jmz8tph" class="syl">
+                              <text x="6061" y="1761" font-size="0px">
+                                 <tspan id="k1rcnfzl" class="text">
+                                    <tspan font-size="405px">jah!</tspan>
+                                 </tspan>
+                              </text>
+                           </g>
+                        </g>
+                     </g>
+                     <g id="p9-t440" class="rest" data-written-beat="110" data-written-duration="0.5" aria-label="Rest">
+                        <use xlink:href="#E4E6-n19j3wns" transform="translate(6647, 900) scale(0.72, 0.72)" />
+                     </g>
+                     <g id="p9-t442" class="note" data-written-beat="110.5" data-written-duration="0.25" aria-label="C sharp 5, Hal" data-beat="110.5" data-midi="73">
+                        <g class="notehead" fill="currentColor">
+                           <use xlink:href="#E0A4-n19j3wns" transform="translate(7097, 810) scale(0.72, 0.72)" />
+                        </g>
+                        <g id="xwylata" class="stem">
+                           <path d="M7106 838 L7106 1440" stroke-width="18" />
+                           <g id="yayz7dk" class="flag">
+                              <use xlink:href="#E243-n19j3wns" transform="translate(7097, 1440) scale(0.72, 0.72)" />
+                           </g>
+                        </g>
+                        <g id="ni5pv9t" class="accid" />
+                        <g id="o13vm4kl" class="verse">
+                           <g id="p13sdd5" class="syl">
+                              <text x="6800" y="1761" font-size="0px">
+                                 <tspan id="qymys77" class="text">
+                                    <tspan font-size="405px">Hal</tspan>
+                                 </tspan>
+                              </text>
+                              <rect x="7420" y="1658" height="22" width="98" />
+                           </g>
+                        </g>
+                     </g>
+                     <g id="p9-t443" class="note" data-written-beat="110.75" data-written-duration="0.25" aria-label="C sharp 5, le" data-beat="110.75" data-midi="73">
+                        <g class="notehead" fill="currentColor">
+                           <use xlink:href="#E0A4-n19j3wns" transform="translate(7658, 810) scale(0.72, 0.72)" />
+                        </g>
+                        <g id="z7vrm9u" class="stem">
+                           <path d="M7667 838 L7667 1440" stroke-width="18" />
+                           <g id="a9bek7s" class="flag">
+                              <use xlink:href="#E243-n19j3wns" transform="translate(7658, 1440) scale(0.72, 0.72)" />
+                           </g>
+                        </g>
+                        <g id="ssmh5h9" class="accid" />
+                        <g id="t1eipiqn" class="verse">
+                           <g id="u4ne6oc" class="syl">
+                              <text x="7568" y="1761" font-size="0px">
+                                 <tspan id="v19b41el" class="text">
+                                    <tspan font-size="405px">le</tspan>
+                                 </tspan>
+                              </text>
+                              <rect x="7911" y="1658" height="22" width="98" />
+                           </g>
+                        </g>
+                     </g>
+                     <g id="p9-t444" class="note" data-written-beat="111" data-written-duration="0.5" aria-label="E 5, lu" data-beat="111" data-midi="76">
+                        <g class="notehead" fill="currentColor">
+                           <use xlink:href="#E0A4-n19j3wns" transform="translate(8149, 630) scale(0.72, 0.72)" />
+                        </g>
+                        <g id="b1msfm5h" class="stem">
+                           <path d="M8158 658 L8158 1260" stroke-width="18" />
+                           <g id="c156a33y" class="flag">
+                              <use xlink:href="#E241-n19j3wns" transform="translate(8149, 1260) scale(0.72, 0.72)" />
+                           </g>
+                        </g>
+                        <g id="x1qqc5to" class="verse">
+                           <g id="y10ilwhi" class="syl">
+                              <text x="8059" y="1761" font-size="0px">
+                                 <tspan id="zapd3lb" class="text">
+                                    <tspan font-size="405px">lu</tspan>
+                                 </tspan>
+                              </text>
+                              <rect x="8425" y="1658" height="22" width="98" />
+                           </g>
+                        </g>
+                     </g>
+                     <g id="p9-t446" class="note" data-written-beat="111.5" data-written-duration="0.5" aria-label="C sharp 5, jah!" data-beat="111.5" data-midi="73">
+                        <g class="notehead" fill="currentColor">
+                           <use xlink:href="#E0A4-n19j3wns" transform="translate(8663, 810) scale(0.72, 0.72)" />
+                        </g>
+                        <g id="d2oswx5" class="stem">
+                           <path d="M8672 838 L8672 1440" stroke-width="18" />
+                           <g id="eq9h5e1" class="flag">
+                              <use xlink:href="#E241-n19j3wns" transform="translate(8663, 1440) scale(0.72, 0.72)" />
+                           </g>
+                        </g>
+                        <g id="bwcm13i" class="accid" />
+                        <g id="c1dh4pza" class="verse">
+                           <g id="d15fwdk" class="syl">
+                              <text x="8573" y="1761" font-size="0px">
+                                 <tspan id="e13zvjz3" class="text">
+                                    <tspan font-size="405px">jah!</tspan>
+                                 </tspan>
+                              </text>
+                           </g>
+                        </g>
+                     </g>
+                  </g>
+               </g>
+               <g id="r13lcxj7" class="barLine">
+                  <path d="M9113 540 L9113 1260" stroke-width="27" />
+               </g>
+            </g>
+            <g id="p9-bar29" class="measure" data-bar="29">
+               <g id="o5mbpq2" class="staff">
+                  <path d="M9126 540 L14294 540" stroke-width="13" />
+                  <path d="M9126 720 L14294 720" stroke-width="13" />
+                  <path d="M9126 900 L14294 900" stroke-width="13" />
+                  <path d="M9126 1080 L14294 1080" stroke-width="13" />
+                  <path d="M9126 1260 L14294 1260" stroke-width="13" />
+                  <g id="psepil7" class="layer">
+                     <g id="p9-t448" class="rest" data-written-beat="112" data-written-duration="0.5" aria-label="Rest">
+                        <use xlink:href="#E4E6-n19j3wns" transform="translate(9306, 900) scale(0.72, 0.72)" />
+                     </g>
+                     <g id="p9-t450" class="note" data-written-beat="112.5" data-written-duration="0.25" aria-label="A 4, Hal" data-beat="112.5" data-midi="69">
+                        <g class="notehead" fill="currentColor">
+                           <use xlink:href="#E0A4-n19j3wns" transform="translate(9756, 990) scale(0.72, 0.72)" />
+                        </g>
+                        <g id="f1u6zbg9" class="stem">
+                           <path d="M9973 962 L9973 360" stroke-width="18" />
+                           <g id="g1gxtzyz" class="flag">
+                              <use xlink:href="#E242-n19j3wns" transform="translate(9964, 360) scale(0.72, 0.72)" />
+                           </g>
+                        </g>
+                        <g id="s1mpdh0v" class="verse">
+                           <g id="t1tdeya7" class="syl">
+                              <text x="9396" y="1761" font-size="0px">
+                                 <tspan id="u116whlt" class="text">
+                                    <tspan font-size="405px">Hal</tspan>
+                                 </tspan>
+                              </text>
+                              <rect x="10016" y="1658" height="22" width="98" />
+                           </g>
+                        </g>
+                     </g>
+                     <g id="p9-t451" class="note" data-written-beat="112.75" data-written-duration="0.25" aria-label="A 4, le" data-beat="112.75" data-midi="69">
+                        <g class="notehead" fill="currentColor">
+                           <use xlink:href="#E0A4-n19j3wns" transform="translate(10254, 990) scale(0.72, 0.72)" />
+                        </g>
+                        <g id="h18nkvnp" class="stem">
+                           <path d="M10471 962 L10471 360" stroke-width="18" />
+                           <g id="iqz3qf9" class="flag">
+                              <use xlink:href="#E242-n19j3wns" transform="translate(10462, 360) scale(0.72, 0.72)" />
+                           </g>
+                        </g>
+                        <g id="w1n4epdc" class="verse">
+                           <g id="x1m9qzj3" class="syl">
+                              <text x="10164" y="1761" font-size="0px">
+                                 <tspan id="y1x8r41w" class="text">
+                                    <tspan font-size="405px">le</tspan>
+                                 </tspan>
+                              </text>
+                              <rect x="10507" y="1658" height="22" width="98" />
+                           </g>
+                        </g>
+                     </g>
+                     <g id="p9-t452" class="note" data-written-beat="113" data-written-duration="0.5" aria-label="F sharp 5, lu" data-beat="113" data-midi="78">
+                        <g class="notehead" fill="currentColor">
+                           <use xlink:href="#E0A4-n19j3wns" transform="translate(10750, 540) scale(0.72, 0.72)" />
+                        </g>
+                        <g id="jxsg3oi" class="stem">
+                           <path d="M10759 568 L10759 1170" stroke-width="18" />
+                           <g id="kwvgp7e" class="flag">
+                              <use xlink:href="#E241-n19j3wns" transform="translate(10750, 1170) scale(0.72, 0.72)" />
+                           </g>
+                        </g>
+                        <g id="a1h1rb5w" class="accid" />
+                        <g id="b6vmc41" class="verse">
+                           <g id="ci9wktl" class="syl">
+                              <text x="10655" y="1761" font-size="0px">
+                                 <tspan id="dx10mg7" class="text">
+                                    <tspan font-size="405px">lu</tspan>
+                                 </tspan>
+                              </text>
+                              <rect x="11021" y="1658" height="22" width="98" />
+                           </g>
+                        </g>
+                     </g>
+                     <g id="p9-t454" class="note" data-written-beat="113.5" data-written-duration="0.5" aria-label="D 5, jah!" data-beat="113.5" data-midi="74">
+                        <g class="notehead" fill="currentColor">
+                           <use xlink:href="#E0A4-n19j3wns" transform="translate(11259, 720) scale(0.72, 0.72)" />
+                        </g>
+                        <g id="lpj2mca" class="stem">
+                           <path d="M11268 748 L11268 1350" stroke-width="18" />
+                           <g id="m1f88yg5" class="flag">
+                              <use xlink:href="#E241-n19j3wns" transform="translate(11259, 1350) scale(0.72, 0.72)" />
+                           </g>
+                        </g>
+                        <g id="fki5n3d" class="verse">
+                           <g id="guq61fi" class="syl">
+                              <text x="11169" y="1761" font-size="0px">
+                                 <tspan id="hb5jldy" class="text">
+                                    <tspan font-size="405px">jah!</tspan>
+                                 </tspan>
+                              </text>
+                           </g>
+                        </g>
+                     </g>
+                     <g id="p9-t456" class="rest" data-written-beat="114" data-written-duration="0.5" aria-label="Rest">
+                        <use xlink:href="#E4E6-n19j3wns" transform="translate(11709, 900) scale(0.72, 0.72)" />
+                     </g>
+                     <g id="p9-t458" class="note" data-written-beat="114.5" data-written-duration="0.25" aria-label="C sharp 5, Hal" data-beat="114.5" data-midi="73">
+                        <g class="notehead" fill="currentColor">
+                           <use xlink:href="#E0A4-n19j3wns" transform="translate(12159, 810) scale(0.72, 0.72)" />
+                        </g>
+                        <g id="nopez65" class="stem">
+                           <path d="M12168 838 L12168 1440" stroke-width="18" />
+                           <g id="o1cslul7" class="flag">
+                              <use xlink:href="#E243-n19j3wns" transform="translate(12159, 1440) scale(0.72, 0.72)" />
+                           </g>
+                        </g>
+                        <g id="kfb9k5" class="accid" />
+                        <g id="l1pk2ppy" class="verse">
+                           <g id="m14cxsgw" class="syl">
+                              <text x="11908" y="1761" font-size="0px">
+                                 <tspan id="n1k294ov" class="text">
+                                    <tspan font-size="405px">Hal</tspan>
+                                 </tspan>
+                              </text>
+                              <rect x="12528" y="1658" height="22" width="98" />
+                           </g>
+                        </g>
+                     </g>
+                     <g id="p9-t459" class="note" data-written-beat="114.75" data-written-duration="0.25" aria-label="C sharp 5, le" data-beat="114.75" data-midi="73">
+                        <g class="notehead" fill="currentColor">
+                           <use xlink:href="#E0A4-n19j3wns" transform="translate(12766, 810) scale(0.72, 0.72)" />
+                        </g>
+                        <g id="phj3idy" class="stem">
+                           <path d="M12775 838 L12775 1440" stroke-width="18" />
+                           <g id="q1gy1sbj" class="flag">
+                              <use xlink:href="#E243-n19j3wns" transform="translate(12766, 1440) scale(0.72, 0.72)" />
+                           </g>
+                        </g>
+                        <g id="pozhrb5" class="accid" />
+                        <g id="q1nmniwr" class="verse">
+                           <g id="r1sy90zr" class="syl">
+                              <text x="12676" y="1761" font-size="0px">
+                                 <tspan id="slp81s3" class="text">
+                                    <tspan font-size="405px">le</tspan>
+                                 </tspan>
+                              </text>
+                              <rect x="13019" y="1658" height="22" width="98" />
+                           </g>
+                        </g>
+                     </g>
+                     <g id="p9-t460" class="note" data-written-beat="115" data-written-duration="0.5" aria-label="D 5, lu" data-beat="115" data-midi="74">
+                        <g class="notehead" fill="currentColor">
+                           <use xlink:href="#E0A4-n19j3wns" transform="translate(13257, 720) scale(0.72, 0.72)" />
+                        </g>
+                        <g id="r9aotpc" class="stem">
+                           <path d="M13266 748 L13266 1350" stroke-width="18" />
+                           <g id="sodcnpo" class="flag">
+                              <use xlink:href="#E241-n19j3wns" transform="translate(13257, 1350) scale(0.72, 0.72)" />
+                           </g>
+                        </g>
+                        <g id="u15pqe59" class="verse">
+                           <g id="v1fch1pf" class="syl">
+                              <text x="13167" y="1761" font-size="0px">
+                                 <tspan id="wel8mzk" class="text">
+                                    <tspan font-size="405px">lu</tspan>
+                                 </tspan>
+                              </text>
+                              <rect x="13533" y="1658" height="22" width="98" />
+                           </g>
+                        </g>
+                     </g>
+                     <g id="p9-t462" class="note" data-written-beat="115.5" data-written-duration="0.5" aria-label="A 4, jah!" data-beat="115.5" data-midi="69">
+                        <g class="notehead" fill="currentColor">
+                           <use xlink:href="#E0A4-n19j3wns" transform="translate(13771, 990) scale(0.72, 0.72)" />
+                        </g>
+                        <g id="t3rrjc8" class="stem">
+                           <path d="M13988 962 L13988 360" stroke-width="18" />
+                           <g id="u1r53u9t" class="flag">
+                              <use xlink:href="#E240-n19j3wns" transform="translate(13979, 360) scale(0.72, 0.72)" />
+                           </g>
+                        </g>
+                        <g id="y1narze8" class="verse">
+                           <g id="z1bc58sb" class="syl">
+                              <text x="13681" y="1761" font-size="0px">
+                                 <tspan id="a17ahq0p" class="text">
+                                    <tspan font-size="405px">jah!</tspan>
+                                 </tspan>
+                              </text>
+                           </g>
+                        </g>
+                     </g>
+                  </g>
+               </g>
+               <g id="nmw85jc" class="barLine">
+                  <path d="M14281 540 L14281 1260" stroke-width="27" />
+               </g>
+            </g>
+            <g id="p9-bar30" class="measure" data-bar="30">
+               <g id="k1y1bnrz" class="staff">
+                  <path d="M14294 540 L14924 540" stroke-width="13" />
+                  <path d="M14294 720 L14924 720" stroke-width="13" />
+                  <path d="M14294 900 L14924 900" stroke-width="13" />
+                  <path d="M14294 1080 L14924 1080" stroke-width="13" />
+                  <path d="M14294 1260 L14924 1260" stroke-width="13" />
+                  <g id="l198xne8" class="layer">
+                     <g id="p9-t464" class="rest" data-written-beat="116" data-written-duration="0.5" aria-label="Rest">
+                        <use xlink:href="#E4E6-n19j3wns" transform="translate(14474, 900) scale(0.72, 0.72)" />
+                     </g>
+                  </g>
+               </g>
+               <g id="j90mxaa" class="barLine" />
+            </g>
+            <g id="u1way8v0" class="systemMilestoneEnd e14l79w4" />
+         </g>
+         <g id="v2d9yoa" class="pageMilestoneEnd p1t59xg7" />
+         <g id="wo86wby" class="pageMilestoneEnd otgxo0p" />
+      </g>
+   </svg>
+</svg>
