@@ -3,7 +3,7 @@
 # requires-python = ">=3.10"
 # dependencies = ["verovio==6.4.1"]
 # ///
-"""Render ChoirBench's rehearsal excerpts offline from Joshua Koo's Mutopia edition."""
+"""Render Handel It's rehearsal excerpts offline from Joshua Koo's Mutopia edition."""
 import json
 import re
 import sys
