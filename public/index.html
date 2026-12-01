@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#142923" />
+    <title>Choirbench · Hallelujah</title>
+    <link rel="icon" href="./mark.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <header>
+      <div class="wrap top">
+        <a class="brand" href="./"
+          ><img src="./mark.svg" alt="" width="32" height="32" />Choirbench</a
+        ><span>Personal rehearsal room</span>
+      </div>
+    </header>
+    <main class="wrap">
+      <section class="piece">
+        <div>
+          <p class="eyebrow">G. F. Handel <span> / </span> Messiah, HWV 56</p>
+          <h1>Hallelujah<span>.</span></h1>
+        </div>
+        <div class="part">
+          <strong>Tenor</strong
+          ><a href="./score/hallelujah-tenor.pdf" target="_blank" rel="noopener"
+            >Open sheet music ↗</a
+          >
+        </div>
+      </section>
+      <section class="desk" aria-label="Practice passage">
+        <div class="passage">
+          <div>
+            <label for="phrase">Practice phrase</label
+            ><select id="phrase" disabled>
+              <option>Loading score…</option>
+            </select>
+          </div>
+          <div class="paging">
+            <button id="prev" aria-label="Previous phrase">‹</button
+            ><button id="next" aria-label="Next phrase">›</button>
+          </div>
+        </div>
+        <div class="paper">
+          <div class="paperhead">
+            <strong id="bars">Tenor line</strong><span id="position"></span>
+          </div>
+          <div
+            id="chart"
+            tabindex="0"
+            aria-label="Scrollable tenor pitch and rhythm guide"
+          ></div>
+          <p id="lyrics"></p>
+        </div>
+        <div class="transport">
+          <button class="primary" id="sing" disabled>
+            <span aria-hidden="true">●</span> Sing phrase</button
+          ><button id="listen" disabled>
+            <span aria-hidden="true">▷</span> Hear phrase</button
+          ><button id="starting" disabled>Starting note</button
+          ><button id="stop" hidden>Stop</button>
+        </div>
+      </section>
+      <section class="settings" aria-label="Practice settings">
+        <div>
+          <span id="focus-label" class="label">Practice focus</span>
+          <div class="seg" role="group" aria-labelledby="focus-label">
+            <button aria-pressed="true" data-focus="pitch">Pitch</button
+            ><button aria-pressed="false" data-focus="rhythm">Rhythm</button
+            ><button aria-pressed="false" data-focus="dynamics">
+              Dynamics
+            </button>
+          </div>
+        </div>
+        <div>
+          <label for="tempo"
+            >Tempo <output id="tempo-out" for="tempo"></output></label
+          ><input
+            id="tempo"
+            type="range"
+            min="48"
+            max="144"
+            step="4"
+            value="88"
+          />
+        </div>
+        <div>
+          <label for="guide">Visual cues</label
+          ><select id="guide">
+            <option value="on">Show while singing</option>
+            <option value="off">Hide for recall</option>
+          </select>
+        </div>
+        <div id="shape-wrap" hidden>
+          <label for="shape">Held-note exercise</label
+          ><select id="shape">
+            <option value="steady">Keep steady</option>
+            <option value="grow">Grow</option>
+            <option value="taper">Taper</option>
+          </select>
+        </div>
+      </section>
+      <section class="feedback" aria-label="Take feedback">
+        <div class="feedbackbar">
+          <span class="label">Rehearsal notes</span><span id="progress"></span>
+        </div>
+        <h2 id="verdict" aria-live="polite">Hear it, then sing it back.</h2>
+        <p id="detail">
+          Listen to the phrase once. When you sing, take the starting pitch and
+          wait for four clicks.
+        </p>
+        <div id="live" hidden>
+          <div class="tuner"><span class="needle"></span></div>
+          <span id="readout"></span>
+        </div>
+        <button id="action" hidden></button>
+      </section>
+      <details>
+        <summary>How the rehearsal works</summary>
+        <p>
+          Sing alone, an arm’s length or less from a fixed microphone. Stay
+          quiet for the brief room check. The starting pitch and four clicks
+          finish before your turn. Headphones help in a reverberant room.
+        </p>
+        <p>
+          Start with pitch. Rhythm adds entrances, holds, and rests, measured
+          against your own pulse. Dynamics adds a steady, growing, or tapering
+          vowel on the indicated held note. These are practice choices. Input
+          processing must be off to assess level changes.
+        </p>
+        <p>
+          For a recall mark, hide the cues and pass rhythm or dynamics at 120
+          BPM or faster. Repeat on another day for a second mark. This browser
+          saves marks and settings. Microphone audio stays on this device.
+        </p>
+      </details>
+      <footer>
+        <span>Choirbench</span
+        ><a
+          href="https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=459"
+          target="_blank"
+          rel="noopener"
+          >Score · Mutopia Project</a
+        ><a href="https://github.com/aithnography/choirbench"
+          >Source &amp; practice guide</a
+        >
+      </footer>
+    </main>
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>

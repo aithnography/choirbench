@@ -1,0 +1,2519 @@
+{
+  "pieceId": "handel-hallelujah",
+  "partId": "tenor",
+  "title": "Hallelujah Chorus",
+  "composer": "George Frideric Handel",
+  "work": "Messiah, HWV 56",
+  "beatsPerBar": 4,
+  "beatUnit": 4,
+  "sourceTempo": 120,
+  "totalBeats": 376,
+  "source": {
+    "edition": "Mutopia-2015/01/17-459",
+    "typesetter": "Joshua Koo",
+    "url": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=459",
+    "license": "Public domain",
+    "sheetMusic": "hallelujah-tenor.pdf"
+  },
+  "phrases": [
+    {
+      "title": "Opening Hallelujahs",
+      "startBeat": 12,
+      "endBeat": 19.0,
+      "text": "Hallelujah! Hallelujah!"
+    },
+    {
+      "title": "The quick Hallelujahs",
+      "startBeat": 19,
+      "endBeat": 27.0,
+      "text": "Hallelujah! Hallelujah! Hallelujah!"
+    },
+    {
+      "title": "Hallelujahs on C♯",
+      "startBeat": 28,
+      "endBeat": 43.0,
+      "text": "Hallelujah! Hallelujah! Hallelujah! Hallelujah! Hallelujah!"
+    },
+    {
+      "title": "For the Lord God omnipotent reigneth",
+      "startBeat": 44,
+      "endBeat": 55.0,
+      "text": "For the Lord God Omnipotent reigneth!"
+    },
+    {
+      "title": "Answer to the first proclamation",
+      "startBeat": 55,
+      "endBeat": 63.0,
+      "text": "Hallelujah! Hallelujah! Hallelujah! Hallelujah!"
+    },
+    {
+      "title": "For the Lord, a fourth higher",
+      "startBeat": 64,
+      "endBeat": 75.0,
+      "text": "For the Lord God Omnipotent reigneth!"
+    },
+    {
+      "title": "Answer on G and F♯",
+      "startBeat": 75,
+      "endBeat": 83.0,
+      "text": "Hallelujah! Hallelujah! Hallelujah! Hallelujah!"
+    },
+    {
+      "title": "Hallelujahs across the barline",
+      "startBeat": 85,
+      "endBeat": 96.0,
+      "text": "Hallelujah! Hallelujah! Hallelujah! Hallelujah! Hallelujah!"
+    },
+    {
+      "title": "For the Lord and the answering calls",
+      "startBeat": 96,
+      "endBeat": 112.0,
+      "text": "For the Lord God Omnipotent reigneth! Hallelujah! Hallelujah! Hallelujah!"
+    },
+    {
+      "title": "For the Lord and the cadence",
+      "startBeat": 112,
+      "endBeat": 128.0,
+      "text": "For the Lord God Omnipotent reigneth! Hallelujah!"
+    },
+    {
+      "title": "The kingdom of this world",
+      "startBeat": 130,
+      "endBeat": 147.0,
+      "text": "The kingdom of this world is become"
+    },
+    {
+      "title": "The kingdom of our Lord",
+      "startBeat": 147,
+      "endBeat": 162.0,
+      "text": "the kingdom of our Lord and of His Christ, and of His Christ."
+    },
+    {
+      "title": "And He shall reign",
+      "startBeat": 170,
+      "endBeat": 181.0,
+      "text": "And He shall reign forever and ever."
+    },
+    {
+      "title": "And He shall reign, second entry",
+      "startBeat": 182,
+      "endBeat": 191.0,
+      "text": "And He shall reign forever and ever."
+    },
+    {
+      "title": "And He shall reign, third entry",
+      "startBeat": 194,
+      "endBeat": 202.0,
+      "text": "And He shall reign forever and ever."
+    },
+    {
+      "title": "For ever over E",
+      "startBeat": 205,
+      "endBeat": 213.0,
+      "text": "Forever and ever. Hallelujah! Hallelujah!"
+    },
+    {
+      "title": "For ever over E again",
+      "startBeat": 217,
+      "endBeat": 225.0,
+      "text": "Forever and ever. Hallelujah! Hallelujah!"
+    },
+    {
+      "title": "For ever over D",
+      "startBeat": 229,
+      "endBeat": 237.0,
+      "text": "Forever and ever. Hallelujah! Hallelujah!"
+    },
+    {
+      "title": "For ever over B",
+      "startBeat": 241,
+      "endBeat": 249.0,
+      "text": "Forever and ever. Hallelujah! Hallelujah!"
+    },
+    {
+      "title": "For ever over C♯",
+      "startBeat": 253,
+      "endBeat": 262.0,
+      "text": "Forever and ever. Hallelujah! Hallelujah!"
+    },
+    {
+      "title": "King of Kings",
+      "startBeat": 265,
+      "endBeat": 274.0,
+      "text": "King of Kings, and Lord of Lords."
+    },
+    {
+      "title": "And He shall reign, overlapping entries",
+      "startBeat": 276,
+      "endBeat": 294.0,
+      "text": "And He shall reign, and He shall reign, and He shall reign forever and ever."
+    },
+    {
+      "title": "King of Kings, sustained notes",
+      "startBeat": 294,
+      "endBeat": 309.0,
+      "text": "King of Kings, and Lord of Lords."
+    },
+    {
+      "title": "And He shall reign, for ever",
+      "startBeat": 309,
+      "endBeat": 321.0,
+      "text": "And He shall reign forever, forever and ever."
+    },
+    {
+      "title": "King of Kings, short calls",
+      "startBeat": 321,
+      "endBeat": 337.0,
+      "text": "King of Kings, and Lord of Lords. King of Kings, and Lord of Lords."
+    },
+    {
+      "title": "And He shall reign, final entry",
+      "startBeat": 338,
+      "endBeat": 349.0,
+      "text": "And He shall reign forever and ever,"
+    },
+    {
+      "title": "For ever and ever",
+      "startBeat": 349,
+      "endBeat": 357.0,
+      "text": "forever and ever, forever and ever."
+    },
+    {
+      "title": "The closing Hallelujahs",
+      "startBeat": 357,
+      "endBeat": 365.0,
+      "text": "Hallelujah! Hallelujah! Hallelujah! Hallelujah!"
+    },
+    {
+      "title": "The final Hallelujah",
+      "startBeat": 366,
+      "endBeat": 376.0,
+      "text": "Hallelujah!"
+    }
+  ],
+  "notes": [
+    {
+      "beat": 12.0,
+      "duration": 1.5,
+      "midi": 66,
+      "lyric": "Hal"
+    },
+    {
+      "beat": 13.5,
+      "duration": 0.5,
+      "midi": 62,
+      "lyric": "le"
+    },
+    {
+      "beat": 14.0,
+      "duration": 0.5,
+      "midi": 62,
+      "lyric": "lu"
+    },
+    {
+      "beat": 14.5,
+      "duration": 0.5,
+      "midi": 62,
+      "lyric": "jah!"
+    },
+    {
+      "beat": 16.0,
+      "duration": 1.5,
+      "midi": 66,
+      "lyric": "Hal"
+    },
+    {
+      "beat": 17.5,
+      "duration": 0.5,
+      "midi": 62,
+      "lyric": "le"
+    },
+    {
+      "beat": 18.0,
+      "duration": 0.5,
+      "midi": 62,
+      "lyric": "lu"
+    },
+    {
+      "beat": 18.5,
+      "duration": 0.5,
+      "midi": 62,
+      "lyric": "jah!"
+    },
+    {
+      "beat": 19.5,
+      "duration": 0.25,
+      "midi": 62,
+      "lyric": "Hal"
+    },
+    {
+      "beat": 19.75,
+      "duration": 0.25,
+      "midi": 62,
+      "lyric": "le"
+    },
+    {
+      "beat": 20.0,
+      "duration": 0.5,
+      "midi": 67,
+      "lyric": "lu"
+    },
+    {
+      "beat": 20.5,
+      "duration": 0.5,
+      "midi": 66,
+      "lyric": "jah!"
+    },
+    {
+      "beat": 21.5,
+      "duration": 0.25,
+      "midi": 62,
+      "lyric": "Hal"
+    },
+    {
+      "beat": 21.75,
+      "duration": 0.25,
+      "midi": 62,
+      "lyric": "le"
+    },
+    {
+      "beat": 22.0,
+      "duration": 0.5,
+      "midi": 67,
+      "lyric": "lu"
+    },
+    {
+      "beat": 22.5,
+      "duration": 0.5,
+      "midi": 66,
+      "lyric": "jah!"
+    },
+    {
+      "beat": 23.5,
+      "duration": 0.5,
+      "midi": 62,
+      "lyric": "Hal"
+    },
+    {
+      "beat": 24.0,
+      "duration": 0.5,
+      "midi": 64,
+      "lyric": "le"
+    },
+    {
+      "beat": 24.5,
+      "duration": 1.0,
+      "midi": 57,
+      "lyric": "—"
+    },
+    {
+      "beat": 25.5,
+      "duration": 0.5,
+      "midi": 57,
+      "lyric": "lu"
+    },
+    {
+      "beat": 26.0,
+      "duration": 1.0,
+      "midi": 57,
+      "lyric": "jah!"
+    },
+    {
+      "beat": 28.0,
+      "duration": 1.5,
+      "midi": 61,
+      "lyric": "Hal"
+    },
+    {
+      "beat": 29.5,
+      "duration": 0.5,
+      "midi": 64,
+      "lyric": "le"
+    },
+    {
+      "beat": 30.0,
+      "duration": 0.5,
+      "midi": 62,
+      "lyric": "lu"
+    },
+    {
+      "beat": 30.5,
+      "duration": 0.5,
+      "midi": 61,
+      "lyric": "jah!"
+    },
+    {
+      "beat": 32.0,
+      "duration": 1.5,
+      "midi": 61,
+      "lyric": "Hal"
+    },
+    {
+      "beat": 33.5,
+      "duration": 0.5,
+      "midi": 64,
+      "lyric": "le"
+    },
+    {
+      "beat": 34.0,
+      "duration": 0.5,
+      "midi": 62,
+      "lyric": "lu"
+    },
+    {
+      "beat": 34.5,
+      "duration": 0.5,
+      "midi": 61,
+      "lyric": "jah!"
+    },
+    {
+      "beat": 35.5,
+      "duration": 0.25,
+      "midi": 64,
+      "lyric": "Hal"
+    },
+    {
+      "beat": 35.75,
+      "duration": 0.25,
+      "midi": 64,
+      "lyric": "le"
+    },
+    {
+      "beat": 36.0,
+      "duration": 0.5,
+      "midi": 62,
+      "lyric": "lu"
+    },
+    {
+      "beat": 36.5,
+      "duration": 0.5,
+      "midi": 61,
+      "lyric": "jah!"
+    },
+    {
+      "beat": 37.5,
+      "duration": 0.25,
+      "midi": 64,
+      "lyric": "Hal"
+    },
+    {
+      "beat": 37.75,
+      "duration": 0.25,
+      "midi": 64,
+      "lyric": "le"
+    },
+    {
+      "beat": 38.0,
+      "duration": 0.5,
+      "midi": 62,
+      "lyric": "lu"
+    },
+    {
+      "beat": 38.5,
+      "duration": 0.5,
+      "midi": 61,
+      "lyric": "jah!"
+    },
+    {
+      "beat": 39.5,
+      "duration": 0.5,
+      "midi": 64,
+      "lyric": "Hal"
+    },
+    {
+      "beat": 40.0,
+      "duration": 0.5,
+      "midi": 62,
+      "lyric": "le"
+    },
+    {
+      "beat": 40.5,
+      "duration": 0.5,
+      "midi": 64,
+      "lyric": "—"
+    },
+    {
+      "beat": 41.0,
+      "duration": 0.5,
+      "midi": 66,
+      "lyric": "—"
+    },
+    {
+      "beat": 41.5,
+      "duration": 0.5,
+      "midi": 62,
+      "lyric": "lu"
+    },
+    {
+      "beat": 42.0,
+      "duration": 1.0,
+      "midi": 64,
+      "lyric": "jah!"
+    },
+    {
+      "beat": 44.0,
+      "duration": 2.0,
+      "midi": 57,
+      "lyric": "For"
+    },
+    {
+      "beat": 46.0,
+      "duration": 1.0,
+      "midi": 59,
+      "lyric": "the"
+    },
+    {
+      "beat": 47.0,
+      "duration": 1.0,
+      "midi": 61,
+      "lyric": "Lord"
+    },
+    {
+      "beat": 48.0,
+      "duration": 0.5,
+      "midi": 62,
+      "lyric": "God"
+    },
+    {
+      "beat": 48.5,
+      "duration": 0.5,
+      "midi": 50,
+      "lyric": "Om"
+    },
+    {
+      "beat": 49.0,
+      "duration": 1.5,
+      "midi": 62,
+      "lyric": "ni"
+    },
+    {
+      "beat": 50.5,
+      "duration": 0.5,
+      "midi": 62,
+      "lyric": "po"
+    },
+    {
+      "beat": 51.0,
+      "duration": 1.0,
+      "midi": 61,
+      "lyric": "tent"
+    },
+    {
+      "beat": 52.0,
+      "duration": 2.0,
+      "midi": 59,
+      "lyric": "reign"
+    },
+    {
+      "beat": 54.0,
+      "duration": 1.0,
+      "midi": 57,
+      "lyric": "eth!"
+    },
+    {
+      "beat": 55.5,
+      "duration": 0.25,
+      "midi": 57,
+      "lyric": "Hal"
+    },
+    {
+      "beat": 55.75,
+      "duration": 0.25,
+      "midi": 57,
+      "lyric": "le"
+    },
+    {
+      "beat": 56.0,
+      "duration": 0.5,
+      "midi": 66,
+      "lyric": "lu"
+    },
+    {
+      "beat": 56.5,
+      "duration": 0.5,
+      "midi": 64,
+      "lyric": "jah!"
+    },
+    {
+      "beat": 57.5,
+      "duration": 0.25,
+      "midi": 64,
+      "lyric": "Hal"
+    },
+    {
+      "beat": 57.75,
+      "duration": 0.25,
+      "midi": 64,
+      "lyric": "le"
+    },
+    {
+      "beat": 58.0,
+      "duration": 0.5,
+      "midi": 66,
+      "lyric": "lu"
+    },
+    {
+      "beat": 58.5,
+      "duration": 0.5,
+      "midi": 64,
+      "lyric": "jah!"
+    },
+    {
+      "beat": 59.5,
+      "duration": 0.25,
+      "midi": 64,
+      "lyric": "Hal"
+    },
+    {
+      "beat": 59.75,
+      "duration": 0.25,
+      "midi": 64,
+      "lyric": "le"
+    },
+    {
+      "beat": 60.0,
+      "duration": 0.5,
+      "midi": 62,
+      "lyric": "lu"
+    },
+    {
+      "beat": 60.5,
+      "duration": 0.5,
+      "midi": 61,
+      "lyric": "jah!"
+    },
+    {
+      "beat": 61.5,
+      "duration": 0.25,
+      "midi": 64,
+      "lyric": "Hal"
+    },
+    {
+      "beat": 61.75,
+      "duration": 0.25,
+      "midi": 64,
+      "lyric": "le"
+    },
+    {
+      "beat": 62.0,
+      "duration": 0.5,
+      "midi": 62,
+      "lyric": "lu"
+    },
+    {
+      "beat": 62.5,
+      "duration": 0.5,
+      "midi": 61,
+      "lyric": "jah!"
+    },
+    {
+      "beat": 64.0,
+      "duration": 2.0,
+      "midi": 62,
+      "lyric": "For"
+    },
+    {
+      "beat": 66.0,
+      "duration": 1.0,
+      "midi": 64,
+      "lyric": "the"
+    },
+    {
+      "beat": 67.0,
+      "duration": 1.0,
+      "midi": 66,
+      "lyric": "Lord"
+    },
+    {
+      "beat": 68.0,
+      "duration": 0.5,
+      "midi": 67,
+      "lyric": "God"
+    },
+    {
+      "beat": 68.5,
+      "duration": 0.5,
+      "midi": 55,
+      "lyric": "Om"
+    },
+    {
+      "beat": 69.0,
+      "duration": 1.5,
+      "midi": 55,
+      "lyric": "ni"
+    },
+    {
+      "beat": 70.5,
+      "duration": 0.5,
+      "midi": 55,
+      "lyric": "po"
+    },
+    {
+      "beat": 71.0,
+      "duration": 1.0,
+      "midi": 54,
+      "lyric": "tent"
+    },
+    {
+      "beat": 72.0,
+      "duration": 2.0,
+      "midi": 52,
+      "lyric": "reign"
+    },
+    {
+      "beat": 74.0,
+      "duration": 1.0,
+      "midi": 50,
+      "lyric": "eth!"
+    },
+    {
+      "beat": 75.5,
+      "duration": 0.25,
+      "midi": 62,
+      "lyric": "Hal"
+    },
+    {
+      "beat": 75.75,
+      "duration": 0.25,
+      "midi": 62,
+      "lyric": "le"
+    },
+    {
+      "beat": 76.0,
+      "duration": 0.5,
+      "midi": 67,
+      "lyric": "lu"
+    },
+    {
+      "beat": 76.5,
+      "duration": 0.5,
+      "midi": 66,
+      "lyric": "jah!"
+    },
+    {
+      "beat": 77.5,
+      "duration": 0.25,
+      "midi": 62,
+      "lyric": "Hal"
+    },
+    {
+      "beat": 77.75,
+      "duration": 0.25,
+      "midi": 62,
+      "lyric": "le"
+    },
+    {
+      "beat": 78.0,
+      "duration": 0.5,
+      "midi": 67,
+      "lyric": "lu"
+    },
+    {
+      "beat": 78.5,
+      "duration": 0.5,
+      "midi": 66,
+      "lyric": "jah!"
+    },
+    {
+      "beat": 79.5,
+      "duration": 0.25,
+      "midi": 62,
+      "lyric": "Hal"
+    },
+    {
+      "beat": 79.75,
+      "duration": 0.25,
+      "midi": 62,
+      "lyric": "le"
+    },
+    {
+      "beat": 80.0,
+      "duration": 0.5,
+      "midi": 67,
+      "lyric": "lu"
+    },
+    {
+      "beat": 80.5,
+      "duration": 0.5,
+      "midi": 66,
+      "lyric": "jah!"
+    },
+    {
+      "beat": 81.5,
+      "duration": 0.25,
+      "midi": 62,
+      "lyric": "Hal"
+    },
+    {
+      "beat": 81.75,
+      "duration": 0.25,
+      "midi": 62,
+      "lyric": "le"
+    },
+    {
+      "beat": 82.0,
+      "duration": 0.5,
+      "midi": 67,
+      "lyric": "lu"
+    },
+    {
+      "beat": 82.5,
+      "duration": 0.5,
+      "midi": 66,
+      "lyric": "jah!"
+    },
+    {
+      "beat": 85.5,
+      "duration": 0.25,
+      "midi": 62,
+      "lyric": "Hal"
+    },
+    {
+      "beat": 85.75,
+      "duration": 0.25,
+      "midi": 62,
+      "lyric": "le"
+    },
+    {
+      "beat": 86.0,
+      "duration": 0.5,
+      "midi": 61,
+      "lyric": "lu"
+    },
+    {
+      "beat": 86.5,
+      "duration": 0.5,
+      "midi": 57,
+      "lyric": "jah!"
+    },
+    {
+      "beat": 87.5,
+      "duration": 0.25,
+      "midi": 62,
+      "lyric": "Hal"
+    },
+    {
+      "beat": 87.75,
+      "duration": 0.25,
+      "midi": 62,
+      "lyric": "le"
+    },
+    {
+      "beat": 88.0,
+      "duration": 0.5,
+      "midi": 59,
+      "lyric": "lu"
+    },
+    {
+      "beat": 88.5,
+      "duration": 0.5,
+      "midi": 59,
+      "lyric": "jah!"
+    },
+    {
+      "beat": 89.5,
+      "duration": 0.25,
+      "midi": 64,
+      "lyric": "Hal"
+    },
+    {
+      "beat": 89.75,
+      "duration": 0.25,
+      "midi": 64,
+      "lyric": "le"
+    },
+    {
+      "beat": 90.0,
+      "duration": 0.5,
+      "midi": 61,
+      "lyric": "lu"
+    },
+    {
+      "beat": 90.5,
+      "duration": 0.25,
+      "midi": 57,
+      "lyric": "jah!"
+    },
+    {
+      "beat": 90.75,
+      "duration": 0.25,
+      "midi": 57,
+      "lyric": "Hal"
+    },
+    {
+      "beat": 91.0,
+      "duration": 2.0,
+      "midi": 62,
+      "lyric": "le"
+    },
+    {
+      "beat": 93.0,
+      "duration": 1.0,
+      "midi": 61,
+      "lyric": "lu"
+    },
+    {
+      "beat": 94.0,
+      "duration": 0.5,
+      "midi": 62,
+      "lyric": "jah!"
+    },
+    {
+      "beat": 94.5,
+      "duration": 0.25,
+      "midi": 66,
+      "lyric": "Hal"
+    },
+    {
+      "beat": 94.75,
+      "duration": 0.25,
+      "midi": 66,
+      "lyric": "le"
+    },
+    {
+      "beat": 95.0,
+      "duration": 0.5,
+      "midi": 69,
+      "lyric": "lu"
+    },
+    {
+      "beat": 95.5,
+      "duration": 0.5,
+      "midi": 66,
+      "lyric": "jah!"
+    },
+    {
+      "beat": 96.0,
+      "duration": 2.0,
+      "midi": 57,
+      "lyric": "For"
+    },
+    {
+      "beat": 98.0,
+      "duration": 1.0,
+      "midi": 59,
+      "lyric": "the"
+    },
+    {
+      "beat": 99.0,
+      "duration": 1.0,
+      "midi": 61,
+      "lyric": "Lord"
+    },
+    {
+      "beat": 100.0,
+      "duration": 0.5,
+      "midi": 62,
+      "lyric": "God"
+    },
+    {
+      "beat": 100.5,
+      "duration": 0.5,
+      "midi": 50,
+      "lyric": "Om"
+    },
+    {
+      "beat": 101.0,
+      "duration": 1.5,
+      "midi": 62,
+      "lyric": "ni"
+    },
+    {
+      "beat": 102.5,
+      "duration": 0.5,
+      "midi": 62,
+      "lyric": "po"
+    },
+    {
+      "beat": 103.0,
+      "duration": 1.0,
+      "midi": 61,
+      "lyric": "tent"
+    },
+    {
+      "beat": 104.0,
+      "duration": 2.0,
+      "midi": 59,
+      "lyric": "reign"
+    },
+    {
+      "beat": 106.0,
+      "duration": 0.5,
+      "midi": 57,
+      "lyric": "eth!"
+    },
+    {
+      "beat": 106.5,
+      "duration": 0.25,
+      "midi": 64,
+      "lyric": "Hal"
+    },
+    {
+      "beat": 106.75,
+      "duration": 0.25,
+      "midi": 64,
+      "lyric": "le"
+    },
+    {
+      "beat": 107.0,
+      "duration": 0.5,
+      "midi": 61,
+      "lyric": "lu"
+    },
+    {
+      "beat": 107.5,
+      "duration": 0.5,
+      "midi": 57,
+      "lyric": "jah!"
+    },
+    {
+      "beat": 108.5,
+      "duration": 0.25,
+      "midi": 62,
+      "lyric": "Hal"
+    },
+    {
+      "beat": 108.75,
+      "duration": 0.25,
+      "midi": 62,
+      "lyric": "le"
+    },
+    {
+      "beat": 109.0,
+      "duration": 0.5,
+      "midi": 66,
+      "lyric": "lu"
+    },
+    {
+      "beat": 109.5,
+      "duration": 0.5,
+      "midi": 62,
+      "lyric": "jah!"
+    },
+    {
+      "beat": 110.5,
+      "duration": 0.25,
+      "midi": 64,
+      "lyric": "Hal"
+    },
+    {
+      "beat": 110.75,
+      "duration": 0.25,
+      "midi": 64,
+      "lyric": "le"
+    },
+    {
+      "beat": 111.0,
+      "duration": 0.5,
+      "midi": 61,
+      "lyric": "lu"
+    },
+    {
+      "beat": 111.5,
+      "duration": 0.5,
+      "midi": 57,
+      "lyric": "jah!"
+    },
+    {
+      "beat": 112.0,
+      "duration": 2.0,
+      "midi": 62,
+      "lyric": "For"
+    },
+    {
+      "beat": 114.0,
+      "duration": 1.0,
+      "midi": 64,
+      "lyric": "the"
+    },
+    {
+      "beat": 115.0,
+      "duration": 1.0,
+      "midi": 66,
+      "lyric": "Lord"
+    },
+    {
+      "beat": 116.0,
+      "duration": 0.5,
+      "midi": 67,
+      "lyric": "God"
+    },
+    {
+      "beat": 116.5,
+      "duration": 0.5,
+      "midi": 55,
+      "lyric": "Om"
+    },
+    {
+      "beat": 117.0,
+      "duration": 1.5,
+      "midi": 67,
+      "lyric": "ni"
+    },
+    {
+      "beat": 118.5,
+      "duration": 0.5,
+      "midi": 67,
+      "lyric": "po"
+    },
+    {
+      "beat": 119.0,
+      "duration": 1.0,
+      "midi": 66,
+      "lyric": "tent"
+    },
+    {
+      "beat": 120.0,
+      "duration": 2.0,
+      "midi": 64,
+      "lyric": "reign"
+    },
+    {
+      "beat": 122.0,
+      "duration": 1.5,
+      "midi": 62,
+      "lyric": "eth!"
+    },
+    {
+      "beat": 123.5,
+      "duration": 0.5,
+      "midi": 66,
+      "lyric": "Hal"
+    },
+    {
+      "beat": 124.0,
+      "duration": 1.5,
+      "midi": 67,
+      "lyric": "le"
+    },
+    {
+      "beat": 125.5,
+      "duration": 0.5,
+      "midi": 67,
+      "lyric": "lu"
+    },
+    {
+      "beat": 126.0,
+      "duration": 2.0,
+      "midi": 66,
+      "lyric": "jah!"
+    },
+    {
+      "beat": 131.0,
+      "duration": 1.0,
+      "midi": 62,
+      "lyric": "The"
+    },
+    {
+      "beat": 132.0,
+      "duration": 1.0,
+      "midi": 57,
+      "lyric": "king"
+    },
+    {
+      "beat": 133.0,
+      "duration": 1.0,
+      "midi": 50,
+      "lyric": "dom"
+    },
+    {
+      "beat": 134.0,
+      "duration": 1.5,
+      "midi": 57,
+      "lyric": "of"
+    },
+    {
+      "beat": 135.5,
+      "duration": 0.5,
+      "midi": 57,
+      "lyric": "this"
+    },
+    {
+      "beat": 136.0,
+      "duration": 4.0,
+      "midi": 57,
+      "lyric": "world"
+    },
+    {
+      "beat": 142.0,
+      "duration": 1.0,
+      "midi": 57,
+      "lyric": "is"
+    },
+    {
+      "beat": 143.0,
+      "duration": 0.75,
+      "midi": 55,
+      "lyric": "be"
+    },
+    {
+      "beat": 143.75,
+      "duration": 0.25,
+      "midi": 54,
+      "lyric": "—"
+    },
+    {
+      "beat": 144.0,
+      "duration": 3.0,
+      "midi": 54,
+      "lyric": "come"
+    },
+    {
+      "beat": 147.0,
+      "duration": 1.0,
+      "midi": 62,
+      "lyric": "the"
+    },
+    {
+      "beat": 148.0,
+      "duration": 1.0,
+      "midi": 64,
+      "lyric": "king"
+    },
+    {
+      "beat": 149.0,
+      "duration": 1.0,
+      "midi": 67,
+      "lyric": "dom"
+    },
+    {
+      "beat": 150.0,
+      "duration": 1.5,
+      "midi": 57,
+      "lyric": "of"
+    },
+    {
+      "beat": 151.5,
+      "duration": 0.5,
+      "midi": 57,
+      "lyric": "our"
+    },
+    {
+      "beat": 152.0,
+      "duration": 1.5,
+      "midi": 57,
+      "lyric": "Lord"
+    },
+    {
+      "beat": 153.5,
+      "duration": 0.5,
+      "midi": 55,
+      "lyric": "and"
+    },
+    {
+      "beat": 154.0,
+      "duration": 1.0,
+      "midi": 57,
+      "lyric": "of"
+    },
+    {
+      "beat": 155.0,
+      "duration": 1.0,
+      "midi": 62,
+      "lyric": "His"
+    },
+    {
+      "beat": 156.0,
+      "duration": 1.5,
+      "midi": 64,
+      "lyric": "Christ,"
+    },
+    {
+      "beat": 157.5,
+      "duration": 0.5,
+      "midi": 62,
+      "lyric": "and"
+    },
+    {
+      "beat": 158.0,
+      "duration": 1.0,
+      "midi": 62,
+      "lyric": "of"
+    },
+    {
+      "beat": 159.0,
+      "duration": 1.0,
+      "midi": 64,
+      "lyric": "His"
+    },
+    {
+      "beat": 160.0,
+      "duration": 2.0,
+      "midi": 66,
+      "lyric": "Christ."
+    },
+    {
+      "beat": 171.0,
+      "duration": 1.0,
+      "midi": 62,
+      "lyric": "And"
+    },
+    {
+      "beat": 172.0,
+      "duration": 1.0,
+      "midi": 69,
+      "lyric": "He"
+    },
+    {
+      "beat": 173.0,
+      "duration": 1.0,
+      "midi": 61,
+      "lyric": "shall"
+    },
+    {
+      "beat": 174.0,
+      "duration": 1.0,
+      "midi": 66,
+      "lyric": "reign"
+    },
+    {
+      "beat": 175.0,
+      "duration": 1.0,
+      "midi": 57,
+      "lyric": "for"
+    },
+    {
+      "beat": 176.0,
+      "duration": 1.0,
+      "midi": 62,
+      "lyric": "ev"
+    },
+    {
+      "beat": 177.0,
+      "duration": 0.5,
+      "midi": 61,
+      "lyric": "er"
+    },
+    {
+      "beat": 177.5,
+      "duration": 0.5,
+      "midi": 59,
+      "lyric": "and"
+    },
+    {
+      "beat": 178.0,
+      "duration": 1.0,
+      "midi": 61,
+      "lyric": "ev"
+    },
+    {
+      "beat": 179.0,
+      "duration": 0.75,
+      "midi": 59,
+      "lyric": "—"
+    },
+    {
+      "beat": 179.75,
+      "duration": 0.25,
+      "midi": 57,
+      "lyric": "—"
+    },
+    {
+      "beat": 180.0,
+      "duration": 1.0,
+      "midi": 57,
+      "lyric": "er."
+    },
+    {
+      "beat": 182.5,
+      "duration": 0.5,
+      "midi": 57,
+      "lyric": "And"
+    },
+    {
+      "beat": 183.0,
+      "duration": 0.5,
+      "midi": 62,
+      "lyric": "He"
+    },
+    {
+      "beat": 183.5,
+      "duration": 0.5,
+      "midi": 62,
+      "lyric": "shall"
+    },
+    {
+      "beat": 184.0,
+      "duration": 1.0,
+      "midi": 62,
+      "lyric": "reign"
+    },
+    {
+      "beat": 185.5,
+      "duration": 0.5,
+      "midi": 59,
+      "lyric": "for"
+    },
+    {
+      "beat": 186.0,
+      "duration": 0.5,
+      "midi": 64,
+      "lyric": "—"
+    },
+    {
+      "beat": 186.5,
+      "duration": 0.5,
+      "midi": 61,
+      "lyric": "ev"
+    },
+    {
+      "beat": 187.0,
+      "duration": 0.5,
+      "midi": 62,
+      "lyric": "er"
+    },
+    {
+      "beat": 187.5,
+      "duration": 0.5,
+      "midi": 62,
+      "lyric": "and"
+    },
+    {
+      "beat": 188.0,
+      "duration": 1.0,
+      "midi": 62,
+      "lyric": "ev"
+    },
+    {
+      "beat": 189.0,
+      "duration": 1.0,
+      "midi": 61,
+      "lyric": "—"
+    },
+    {
+      "beat": 190.0,
+      "duration": 1.0,
+      "midi": 62,
+      "lyric": "er."
+    },
+    {
+      "beat": 194.5,
+      "duration": 0.5,
+      "midi": 62,
+      "lyric": "And"
+    },
+    {
+      "beat": 195.0,
+      "duration": 0.5,
+      "midi": 61,
+      "lyric": "He"
+    },
+    {
+      "beat": 195.5,
+      "duration": 0.5,
+      "midi": 57,
+      "lyric": "shall"
+    },
+    {
+      "beat": 196.0,
+      "duration": 0.5,
+      "midi": 66,
+      "lyric": "reign"
+    },
+    {
+      "beat": 196.5,
+      "duration": 1.0,
+      "midi": 64,
+      "lyric": "—"
+    },
+    {
+      "beat": 197.5,
+      "duration": 0.5,
+      "midi": 66,
+      "lyric": "for"
+    },
+    {
+      "beat": 198.0,
+      "duration": 0.5,
+      "midi": 64,
+      "lyric": "ev"
+    },
+    {
+      "beat": 198.5,
+      "duration": 0.5,
+      "midi": 64,
+      "lyric": "er"
+    },
+    {
+      "beat": 199.5,
+      "duration": 0.5,
+      "midi": 64,
+      "lyric": "and"
+    },
+    {
+      "beat": 200.0,
+      "duration": 1.0,
+      "midi": 64,
+      "lyric": "ev"
+    },
+    {
+      "beat": 201.0,
+      "duration": 1.0,
+      "midi": 61,
+      "lyric": "er."
+    },
+    {
+      "beat": 205.5,
+      "duration": 0.5,
+      "midi": 64,
+      "lyric": "For"
+    },
+    {
+      "beat": 206.0,
+      "duration": 0.5,
+      "midi": 66,
+      "lyric": "ev"
+    },
+    {
+      "beat": 206.5,
+      "duration": 0.5,
+      "midi": 64,
+      "lyric": "er"
+    },
+    {
+      "beat": 207.5,
+      "duration": 0.5,
+      "midi": 64,
+      "lyric": "and"
+    },
+    {
+      "beat": 208.0,
+      "duration": 0.5,
+      "midi": 66,
+      "lyric": "ev"
+    },
+    {
+      "beat": 208.5,
+      "duration": 0.5,
+      "midi": 64,
+      "lyric": "er."
+    },
+    {
+      "beat": 209.5,
+      "duration": 0.25,
+      "midi": 64,
+      "lyric": "Hal"
+    },
+    {
+      "beat": 209.75,
+      "duration": 0.25,
+      "midi": 64,
+      "lyric": "le"
+    },
+    {
+      "beat": 210.0,
+      "duration": 0.5,
+      "midi": 66,
+      "lyric": "lu"
+    },
+    {
+      "beat": 210.5,
+      "duration": 0.5,
+      "midi": 64,
+      "lyric": "jah!"
+    },
+    {
+      "beat": 211.5,
+      "duration": 0.25,
+      "midi": 64,
+      "lyric": "Hal"
+    },
+    {
+      "beat": 211.75,
+      "duration": 0.25,
+      "midi": 64,
+      "lyric": "le"
+    },
+    {
+      "beat": 212.0,
+      "duration": 0.5,
+      "midi": 66,
+      "lyric": "lu"
+    },
+    {
+      "beat": 212.5,
+      "duration": 0.5,
+      "midi": 64,
+      "lyric": "jah!"
+    },
+    {
+      "beat": 217.5,
+      "duration": 0.5,
+      "midi": 64,
+      "lyric": "For"
+    },
+    {
+      "beat": 218.0,
+      "duration": 0.5,
+      "midi": 66,
+      "lyric": "ev"
+    },
+    {
+      "beat": 218.5,
+      "duration": 0.5,
+      "midi": 64,
+      "lyric": "er"
+    },
+    {
+      "beat": 219.5,
+      "duration": 0.5,
+      "midi": 64,
+      "lyric": "and"
+    },
+    {
+      "beat": 220.0,
+      "duration": 0.5,
+      "midi": 66,
+      "lyric": "ev"
+    },
+    {
+      "beat": 220.5,
+      "duration": 0.5,
+      "midi": 64,
+      "lyric": "er."
+    },
+    {
+      "beat": 221.5,
+      "duration": 0.25,
+      "midi": 64,
+      "lyric": "Hal"
+    },
+    {
+      "beat": 221.75,
+      "duration": 0.25,
+      "midi": 64,
+      "lyric": "le"
+    },
+    {
+      "beat": 222.0,
+      "duration": 0.5,
+      "midi": 66,
+      "lyric": "lu"
+    },
+    {
+      "beat": 222.5,
+      "duration": 0.5,
+      "midi": 64,
+      "lyric": "jah!"
+    },
+    {
+      "beat": 223.5,
+      "duration": 0.25,
+      "midi": 64,
+      "lyric": "Hal"
+    },
+    {
+      "beat": 223.75,
+      "duration": 0.25,
+      "midi": 64,
+      "lyric": "le"
+    },
+    {
+      "beat": 224.0,
+      "duration": 0.5,
+      "midi": 66,
+      "lyric": "lu"
+    },
+    {
+      "beat": 224.5,
+      "duration": 0.5,
+      "midi": 64,
+      "lyric": "jah!"
+    },
+    {
+      "beat": 229.5,
+      "duration": 0.5,
+      "midi": 62,
+      "lyric": "For"
+    },
+    {
+      "beat": 230.0,
+      "duration": 0.5,
+      "midi": 67,
+      "lyric": "ev"
+    },
+    {
+      "beat": 230.5,
+      "duration": 0.5,
+      "midi": 66,
+      "lyric": "er"
+    },
+    {
+      "beat": 231.5,
+      "duration": 0.5,
+      "midi": 62,
+      "lyric": "and"
+    },
+    {
+      "beat": 232.0,
+      "duration": 0.5,
+      "midi": 67,
+      "lyric": "ev"
+    },
+    {
+      "beat": 232.5,
+      "duration": 0.5,
+      "midi": 66,
+      "lyric": "er."
+    },
+    {
+      "beat": 233.5,
+      "duration": 0.25,
+      "midi": 62,
+      "lyric": "Hal"
+    },
+    {
+      "beat": 233.75,
+      "duration": 0.25,
+      "midi": 62,
+      "lyric": "le"
+    },
+    {
+      "beat": 234.0,
+      "duration": 0.5,
+      "midi": 67,
+      "lyric": "lu"
+    },
+    {
+      "beat": 234.5,
+      "duration": 0.5,
+      "midi": 66,
+      "lyric": "jah!"
+    },
+    {
+      "beat": 235.5,
+      "duration": 0.25,
+      "midi": 62,
+      "lyric": "Hal"
+    },
+    {
+      "beat": 235.75,
+      "duration": 0.25,
+      "midi": 62,
+      "lyric": "le"
+    },
+    {
+      "beat": 236.0,
+      "duration": 0.5,
+      "midi": 67,
+      "lyric": "lu"
+    },
+    {
+      "beat": 236.5,
+      "duration": 0.5,
+      "midi": 66,
+      "lyric": "jah!"
+    },
+    {
+      "beat": 241.5,
+      "duration": 0.5,
+      "midi": 59,
+      "lyric": "For"
+    },
+    {
+      "beat": 242.0,
+      "duration": 0.5,
+      "midi": 61,
+      "lyric": "ev"
+    },
+    {
+      "beat": 242.5,
+      "duration": 0.5,
+      "midi": 59,
+      "lyric": "er"
+    },
+    {
+      "beat": 243.5,
+      "duration": 0.5,
+      "midi": 59,
+      "lyric": "and"
+    },
+    {
+      "beat": 244.0,
+      "duration": 0.5,
+      "midi": 61,
+      "lyric": "ev"
+    },
+    {
+      "beat": 244.5,
+      "duration": 0.5,
+      "midi": 59,
+      "lyric": "er."
+    },
+    {
+      "beat": 245.5,
+      "duration": 0.25,
+      "midi": 59,
+      "lyric": "Hal"
+    },
+    {
+      "beat": 245.75,
+      "duration": 0.25,
+      "midi": 59,
+      "lyric": "le"
+    },
+    {
+      "beat": 246.0,
+      "duration": 0.5,
+      "midi": 61,
+      "lyric": "lu"
+    },
+    {
+      "beat": 246.5,
+      "duration": 0.5,
+      "midi": 59,
+      "lyric": "jah!"
+    },
+    {
+      "beat": 247.5,
+      "duration": 0.25,
+      "midi": 59,
+      "lyric": "Hal"
+    },
+    {
+      "beat": 247.75,
+      "duration": 0.25,
+      "midi": 59,
+      "lyric": "le"
+    },
+    {
+      "beat": 248.0,
+      "duration": 0.5,
+      "midi": 61,
+      "lyric": "lu"
+    },
+    {
+      "beat": 248.5,
+      "duration": 0.5,
+      "midi": 59,
+      "lyric": "jah!"
+    },
+    {
+      "beat": 253.5,
+      "duration": 0.5,
+      "midi": 61,
+      "lyric": "For"
+    },
+    {
+      "beat": 254.0,
+      "duration": 0.5,
+      "midi": 62,
+      "lyric": "ev"
+    },
+    {
+      "beat": 254.5,
+      "duration": 0.5,
+      "midi": 61,
+      "lyric": "er"
+    },
+    {
+      "beat": 255.5,
+      "duration": 0.5,
+      "midi": 61,
+      "lyric": "and"
+    },
+    {
+      "beat": 256.0,
+      "duration": 0.5,
+      "midi": 62,
+      "lyric": "ev"
+    },
+    {
+      "beat": 256.5,
+      "duration": 0.5,
+      "midi": 61,
+      "lyric": "er."
+    },
+    {
+      "beat": 257.5,
+      "duration": 0.25,
+      "midi": 61,
+      "lyric": "Hal"
+    },
+    {
+      "beat": 257.75,
+      "duration": 0.25,
+      "midi": 61,
+      "lyric": "le"
+    },
+    {
+      "beat": 258.0,
+      "duration": 0.5,
+      "midi": 62,
+      "lyric": "lu"
+    },
+    {
+      "beat": 258.5,
+      "duration": 0.5,
+      "midi": 61,
+      "lyric": "jah!"
+    },
+    {
+      "beat": 259.5,
+      "duration": 0.25,
+      "midi": 61,
+      "lyric": "Hal"
+    },
+    {
+      "beat": 259.75,
+      "duration": 0.25,
+      "midi": 61,
+      "lyric": "le"
+    },
+    {
+      "beat": 260.0,
+      "duration": 1.0,
+      "midi": 62,
+      "lyric": "lu"
+    },
+    {
+      "beat": 261.0,
+      "duration": 1.0,
+      "midi": 62,
+      "lyric": "jah!"
+    },
+    {
+      "beat": 266.0,
+      "duration": 1.0,
+      "midi": 62,
+      "lyric": "King"
+    },
+    {
+      "beat": 267.0,
+      "duration": 1.0,
+      "midi": 62,
+      "lyric": "of"
+    },
+    {
+      "beat": 268.0,
+      "duration": 1.5,
+      "midi": 64,
+      "lyric": "Kings,"
+    },
+    {
+      "beat": 269.5,
+      "duration": 0.5,
+      "midi": 64,
+      "lyric": "and"
+    },
+    {
+      "beat": 270.0,
+      "duration": 0.5,
+      "midi": 62,
+      "lyric": "Lord"
+    },
+    {
+      "beat": 270.5,
+      "duration": 0.5,
+      "midi": 61,
+      "lyric": "—"
+    },
+    {
+      "beat": 271.0,
+      "duration": 0.5,
+      "midi": 62,
+      "lyric": "of"
+    },
+    {
+      "beat": 271.5,
+      "duration": 0.5,
+      "midi": 64,
+      "lyric": "—"
+    },
+    {
+      "beat": 272.0,
+      "duration": 2.0,
+      "midi": 61,
+      "lyric": "Lords."
+    },
+    {
+      "beat": 276.5,
+      "duration": 0.5,
+      "midi": 57,
+      "lyric": "And"
+    },
+    {
+      "beat": 277.0,
+      "duration": 0.5,
+      "midi": 59,
+      "lyric": "He"
+    },
+    {
+      "beat": 277.5,
+      "duration": 0.5,
+      "midi": 61,
+      "lyric": "shall"
+    },
+    {
+      "beat": 278.0,
+      "duration": 0.5,
+      "midi": 54,
+      "lyric": "reign,"
+    },
+    {
+      "beat": 278.5,
+      "duration": 0.5,
+      "midi": 57,
+      "lyric": "and"
+    },
+    {
+      "beat": 279.0,
+      "duration": 2.0,
+      "midi": 57,
+      "lyric": "He"
+    },
+    {
+      "beat": 281.0,
+      "duration": 1.0,
+      "midi": 56,
+      "lyric": "shall"
+    },
+    {
+      "beat": 282.0,
+      "duration": 1.0,
+      "midi": 57,
+      "lyric": "reign,"
+    },
+    {
+      "beat": 284.5,
+      "duration": 0.5,
+      "midi": 57,
+      "lyric": "and"
+    },
+    {
+      "beat": 285.0,
+      "duration": 0.5,
+      "midi": 62,
+      "lyric": "He"
+    },
+    {
+      "beat": 285.5,
+      "duration": 0.5,
+      "midi": 61,
+      "lyric": "shall"
+    },
+    {
+      "beat": 286.0,
+      "duration": 1.5,
+      "midi": 59,
+      "lyric": "reign"
+    },
+    {
+      "beat": 287.5,
+      "duration": 0.5,
+      "midi": 57,
+      "lyric": "for"
+    },
+    {
+      "beat": 288.0,
+      "duration": 1.0,
+      "midi": 55,
+      "lyric": "ev"
+    },
+    {
+      "beat": 289.0,
+      "duration": 0.5,
+      "midi": 57,
+      "lyric": "er"
+    },
+    {
+      "beat": 289.5,
+      "duration": 0.5,
+      "midi": 59,
+      "lyric": "and"
+    },
+    {
+      "beat": 290.0,
+      "duration": 2.0,
+      "midi": 57,
+      "lyric": "ev"
+    },
+    {
+      "beat": 292.0,
+      "duration": 2.0,
+      "midi": 57,
+      "lyric": "er."
+    },
+    {
+      "beat": 294.0,
+      "duration": 1.0,
+      "midi": 62,
+      "lyric": "King"
+    },
+    {
+      "beat": 295.0,
+      "duration": 1.0,
+      "midi": 62,
+      "lyric": "of"
+    },
+    {
+      "beat": 296.0,
+      "duration": 5.5,
+      "midi": 62,
+      "lyric": "Kings,"
+    },
+    {
+      "beat": 301.5,
+      "duration": 0.5,
+      "midi": 62,
+      "lyric": "and"
+    },
+    {
+      "beat": 302.0,
+      "duration": 1.0,
+      "midi": 62,
+      "lyric": "Lord"
+    },
+    {
+      "beat": 303.0,
+      "duration": 1.0,
+      "midi": 62,
+      "lyric": "of"
+    },
+    {
+      "beat": 304.0,
+      "duration": 5.0,
+      "midi": 62,
+      "lyric": "Lords."
+    },
+    {
+      "beat": 309.5,
+      "duration": 0.5,
+      "midi": 66,
+      "lyric": "And"
+    },
+    {
+      "beat": 310.0,
+      "duration": 1.0,
+      "midi": 66,
+      "lyric": "He"
+    },
+    {
+      "beat": 311.0,
+      "duration": 1.0,
+      "midi": 62,
+      "lyric": "shall"
+    },
+    {
+      "beat": 312.0,
+      "duration": 1.0,
+      "midi": 62,
+      "lyric": "reign"
+    },
+    {
+      "beat": 313.0,
+      "duration": 1.0,
+      "midi": 62,
+      "lyric": "for"
+    },
+    {
+      "beat": 314.0,
+      "duration": 1.0,
+      "midi": 59,
+      "lyric": "ev"
+    },
+    {
+      "beat": 315.0,
+      "duration": 0.5,
+      "midi": 57,
+      "lyric": "er,"
+    },
+    {
+      "beat": 315.5,
+      "duration": 0.5,
+      "midi": 57,
+      "lyric": "for"
+    },
+    {
+      "beat": 316.0,
+      "duration": 1.0,
+      "midi": 55,
+      "lyric": "ev"
+    },
+    {
+      "beat": 317.0,
+      "duration": 0.5,
+      "midi": 57,
+      "lyric": "er"
+    },
+    {
+      "beat": 317.5,
+      "duration": 0.5,
+      "midi": 57,
+      "lyric": "and"
+    },
+    {
+      "beat": 318.0,
+      "duration": 2.0,
+      "midi": 57,
+      "lyric": "ev"
+    },
+    {
+      "beat": 320.0,
+      "duration": 1.0,
+      "midi": 57,
+      "lyric": "er."
+    },
+    {
+      "beat": 322.0,
+      "duration": 1.0,
+      "midi": 62,
+      "lyric": "King"
+    },
+    {
+      "beat": 323.0,
+      "duration": 0.75,
+      "midi": 62,
+      "lyric": "of"
+    },
+    {
+      "beat": 323.75,
+      "duration": 0.25,
+      "midi": 64,
+      "lyric": "—"
+    },
+    {
+      "beat": 324.0,
+      "duration": 1.0,
+      "midi": 66,
+      "lyric": "Kings,"
+    },
+    {
+      "beat": 325.5,
+      "duration": 0.5,
+      "midi": 62,
+      "lyric": "and"
+    },
+    {
+      "beat": 326.0,
+      "duration": 1.0,
+      "midi": 62,
+      "lyric": "Lord"
+    },
+    {
+      "beat": 327.0,
+      "duration": 0.75,
+      "midi": 62,
+      "lyric": "of"
+    },
+    {
+      "beat": 327.75,
+      "duration": 0.25,
+      "midi": 64,
+      "lyric": "—"
+    },
+    {
+      "beat": 328.0,
+      "duration": 1.0,
+      "midi": 66,
+      "lyric": "Lords."
+    },
+    {
+      "beat": 330.0,
+      "duration": 1.0,
+      "midi": 62,
+      "lyric": "King"
+    },
+    {
+      "beat": 331.0,
+      "duration": 1.0,
+      "midi": 62,
+      "lyric": "of"
+    },
+    {
+      "beat": 332.0,
+      "duration": 1.0,
+      "midi": 66,
+      "lyric": "Kings,"
+    },
+    {
+      "beat": 333.5,
+      "duration": 0.5,
+      "midi": 62,
+      "lyric": "and"
+    },
+    {
+      "beat": 334.0,
+      "duration": 1.0,
+      "midi": 62,
+      "lyric": "Lord"
+    },
+    {
+      "beat": 335.0,
+      "duration": 0.75,
+      "midi": 62,
+      "lyric": "of"
+    },
+    {
+      "beat": 335.75,
+      "duration": 0.25,
+      "midi": 64,
+      "lyric": "—"
+    },
+    {
+      "beat": 336.0,
+      "duration": 1.0,
+      "midi": 66,
+      "lyric": "Lords."
+    },
+    {
+      "beat": 339.0,
+      "duration": 1.0,
+      "midi": 62,
+      "lyric": "And"
+    },
+    {
+      "beat": 340.0,
+      "duration": 1.0,
+      "midi": 62,
+      "lyric": "He"
+    },
+    {
+      "beat": 341.0,
+      "duration": 1.0,
+      "midi": 57,
+      "lyric": "shall"
+    },
+    {
+      "beat": 342.0,
+      "duration": 1.0,
+      "midi": 59,
+      "lyric": "reign"
+    },
+    {
+      "beat": 343.0,
+      "duration": 1.0,
+      "midi": 57,
+      "lyric": "for"
+    },
+    {
+      "beat": 344.0,
+      "duration": 1.0,
+      "midi": 61,
+      "lyric": "ev"
+    },
+    {
+      "beat": 345.0,
+      "duration": 0.5,
+      "midi": 62,
+      "lyric": "er"
+    },
+    {
+      "beat": 345.5,
+      "duration": 0.5,
+      "midi": 62,
+      "lyric": "and"
+    },
+    {
+      "beat": 346.0,
+      "duration": 1.0,
+      "midi": 62,
+      "lyric": "ev"
+    },
+    {
+      "beat": 347.0,
+      "duration": 1.0,
+      "midi": 61,
+      "lyric": "—"
+    },
+    {
+      "beat": 348.0,
+      "duration": 1.0,
+      "midi": 66,
+      "lyric": "er,"
+    },
+    {
+      "beat": 349.5,
+      "duration": 0.5,
+      "midi": 62,
+      "lyric": "for"
+    },
+    {
+      "beat": 350.0,
+      "duration": 0.5,
+      "midi": 67,
+      "lyric": "ev"
+    },
+    {
+      "beat": 350.5,
+      "duration": 0.5,
+      "midi": 66,
+      "lyric": "er"
+    },
+    {
+      "beat": 351.5,
+      "duration": 0.5,
+      "midi": 62,
+      "lyric": "and"
+    },
+    {
+      "beat": 352.0,
+      "duration": 0.5,
+      "midi": 67,
+      "lyric": "ev"
+    },
+    {
+      "beat": 352.5,
+      "duration": 0.5,
+      "midi": 66,
+      "lyric": "er,"
+    },
+    {
+      "beat": 353.5,
+      "duration": 0.5,
+      "midi": 62,
+      "lyric": "for"
+    },
+    {
+      "beat": 354.0,
+      "duration": 0.5,
+      "midi": 67,
+      "lyric": "ev"
+    },
+    {
+      "beat": 354.5,
+      "duration": 0.5,
+      "midi": 66,
+      "lyric": "er"
+    },
+    {
+      "beat": 355.5,
+      "duration": 0.5,
+      "midi": 62,
+      "lyric": "and"
+    },
+    {
+      "beat": 356.0,
+      "duration": 0.5,
+      "midi": 67,
+      "lyric": "ev"
+    },
+    {
+      "beat": 356.5,
+      "duration": 0.5,
+      "midi": 66,
+      "lyric": "er."
+    },
+    {
+      "beat": 357.5,
+      "duration": 0.25,
+      "midi": 62,
+      "lyric": "Hal"
+    },
+    {
+      "beat": 357.75,
+      "duration": 0.25,
+      "midi": 62,
+      "lyric": "le"
+    },
+    {
+      "beat": 358.0,
+      "duration": 0.5,
+      "midi": 67,
+      "lyric": "lu"
+    },
+    {
+      "beat": 358.5,
+      "duration": 0.5,
+      "midi": 66,
+      "lyric": "jah!"
+    },
+    {
+      "beat": 359.5,
+      "duration": 0.25,
+      "midi": 62,
+      "lyric": "Hal"
+    },
+    {
+      "beat": 359.75,
+      "duration": 0.25,
+      "midi": 62,
+      "lyric": "le"
+    },
+    {
+      "beat": 360.0,
+      "duration": 0.5,
+      "midi": 67,
+      "lyric": "lu"
+    },
+    {
+      "beat": 360.5,
+      "duration": 0.5,
+      "midi": 66,
+      "lyric": "jah!"
+    },
+    {
+      "beat": 361.5,
+      "duration": 0.25,
+      "midi": 62,
+      "lyric": "Hal"
+    },
+    {
+      "beat": 361.75,
+      "duration": 0.25,
+      "midi": 62,
+      "lyric": "le"
+    },
+    {
+      "beat": 362.0,
+      "duration": 0.5,
+      "midi": 67,
+      "lyric": "lu"
+    },
+    {
+      "beat": 362.5,
+      "duration": 0.5,
+      "midi": 66,
+      "lyric": "jah!"
+    },
+    {
+      "beat": 363.5,
+      "duration": 0.25,
+      "midi": 62,
+      "lyric": "Hal"
+    },
+    {
+      "beat": 363.75,
+      "duration": 0.25,
+      "midi": 62,
+      "lyric": "le"
+    },
+    {
+      "beat": 364.0,
+      "duration": 0.5,
+      "midi": 67,
+      "lyric": "lu"
+    },
+    {
+      "beat": 364.5,
+      "duration": 0.5,
+      "midi": 66,
+      "lyric": "jah!"
+    },
+    {
+      "beat": 367.0,
+      "duration": 1.0,
+      "midi": 57,
+      "lyric": "Hal"
+    },
+    {
+      "beat": 368.0,
+      "duration": 3.0,
+      "midi": 59,
+      "lyric": "le"
+    },
+    {
+      "beat": 371.0,
+      "duration": 1.0,
+      "midi": 59,
+      "lyric": "lu"
+    },
+    {
+      "beat": 372.0,
+      "duration": 4.0,
+      "midi": 57,
+      "lyric": "jah!",
+      "fermata": true
+    }
+  ]
+}

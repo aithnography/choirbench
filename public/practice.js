@@ -1,0 +1,462 @@
+export const concertHz = (midi) => 440 * 2 ** ((midi - 69) / 12);
+export const noteName = (midi) =>
+  ["C", "C♯", "D", "E♭", "E", "F", "F♯", "G", "G♯", "A", "B♭", "B"][midi % 12] +
+  (Math.floor(midi / 12) - 1);
+export const median = (values) => quantile(values, 0.5);
+function quantile(values, fraction) {
+  if (!values.length) return NaN;
+  const sorted = [...values].sort((a, b) => a - b);
+  const at = (sorted.length - 1) * fraction;
+  return (
+    sorted[Math.floor(at)] +
+    (at % 1) * (sorted[Math.ceil(at)] - sorted[Math.floor(at)])
+  );
+}
+export function getPassage(score, phrase, bpm) {
+  const seconds = 60 / bpm;
+  return score.notes
+    .filter((n) => n.beat >= phrase.startBeat && n.beat < phrase.endBeat)
+    .map((n) => ({
+      ...n,
+      start: (n.beat - phrase.startBeat) * seconds,
+      length: n.duration * seconds,
+    }));
+}
+
+function voiced(frame, floor) {
+  return frame.hz > 0 && frame.confidence >= 0.85 && frame.db >= floor;
+}
+// Find acoustic evidence before inspecting score timings. Voiced consonants can
+// separate repeated syllables by an energy dip without interrupting periodicity.
+export function findAttacks(frames, floor) {
+  const attacks = [];
+  let previousVoiced = -Infinity;
+  let stablePitch = 0;
+  let valley = null;
+  let recentMax = -120;
+  function add(time) {
+    if (!attacks.length || time - attacks.at(-1) > 0.074) attacks.push(time);
+  }
+  for (let i = 0; i < frames.length - 2; i++) {
+    const f = frames[i];
+    if (!voiced(f, floor)) continue;
+    const next = frames.slice(i, i + 3);
+    if (next.some((n) => !voiced(n, floor))) continue;
+    const pitch = 1200 * Math.log2(median(next.map((n) => n.hz)) / 440);
+    if (f.time - previousVoiced > 0.045) {
+      add(f.time);
+      stablePitch = pitch;
+      recentMax = f.db;
+      valley = null;
+    } else {
+      if (Math.abs(pitch - stablePitch) >= 82) {
+        // A local, persistent step distinguishes an interval from a vibrato sweep.
+        const past = frames
+          .slice(Math.max(0, i - 4), i)
+          .filter((n) => voiced(n, floor));
+        if (
+          past.length &&
+          Math.abs(
+            1200 *
+              Math.log2(
+                median(past.map((n) => n.hz)) / median(next.map((n) => n.hz)),
+              ),
+          ) > 62
+        ) {
+          add(f.time);
+        }
+        stablePitch = pitch;
+      } else stablePitch += 0.14 * (pitch - stablePitch);
+      if (recentMax - f.db > 5 && (!valley || f.db < valley.db)) valley = f;
+      if (valley && f.time - valley.time > 0.1) valley = null;
+      if (valley && f.db - valley.db >= 4.5) {
+        add(valley.time + 0.01);
+        valley = null;
+        recentMax = f.db;
+      }
+      recentMax = Math.max(f.db, recentMax - 0.35);
+    }
+    previousVoiced = f.time;
+  }
+  return attacks;
+}
+
+// Ordered alignment allows omissions and extra articulations without shifting every later note.
+function match(notes, attacks, offset, tolerance) {
+  const cols = attacks.length + 1;
+  const costs = new Float64Array((notes.length + 1) * cols);
+  const moves = new Uint8Array(costs.length);
+  for (let i = 1; i <= notes.length; i++) {
+    costs[i * cols] = i;
+    moves[i * cols] = 1;
+  }
+  for (let j = 1; j < cols; j++) {
+    costs[j] = j * 0.55;
+    moves[j] = 2;
+  }
+  for (let i = 1; i <= notes.length; i++) {
+    for (let j = 1; j < cols; j++) {
+      const k = i * cols + j;
+      const delta = Math.abs(attacks[j - 1] - notes[i - 1].start - offset);
+      let best = costs[k - cols] + 1,
+        move = 1;
+      if (costs[k - 1] + 0.55 < best) {
+        best = costs[k - 1] + 0.55;
+        move = 2;
+      }
+      const paired = costs[k - cols - 1] + delta / tolerance;
+      if (delta < tolerance * 1.5 && paired <= best) {
+        best = paired;
+        move = 3;
+      }
+      costs[k] = best;
+      moves[k] = move;
+    }
+  }
+  const times = Array(notes.length).fill(null);
+  let i = notes.length,
+    j = attacks.length;
+  while (i || j) {
+    const m = moves[i * cols + j];
+    if (m === 3) {
+      times[i - 1] = attacks[j - 1];
+      i--;
+      j--;
+    } else if (m === 1) i--;
+    else j--;
+  }
+  return { cost: costs.at(-1), times };
+}
+function aligned(notes, attacks, beat) {
+  const tolerance = Math.min(0.19, 0.29 * beat);
+  let best = null;
+  for (let step = -12; step <= 12; step++) {
+    const offset = step * 0.025;
+    const trial = match(notes, attacks, offset, tolerance);
+    const cost = trial.cost + 0.2 * Math.abs(offset);
+    if (!best || cost < best.cost) best = { ...trial, cost, offset };
+  }
+  const differences = best.times.flatMap((t, i) =>
+    t === null ? [] : [t - notes[i].start],
+  );
+  const offset = differences.length ? median(differences) : 0;
+  return { offset, times: match(notes, attacks, offset, tolerance).times };
+}
+const result = (stage, kind, title, detail, extra = {}) => ({
+  stage,
+  kind,
+  title,
+  detail,
+  ...extra,
+});
+const unclear = (title, detail) => result("signal", "uncertain", title, detail);
+export function dynamicsNote(notes) {
+  return notes.reduce(
+    (best, n) => (n.length > (best?.length ?? 0) ? n : best),
+    null,
+  );
+}
+export function evaluate({
+  notes,
+  frames,
+  bpm,
+  focus = "pitch",
+  shape = "steady",
+  dynamicsOK = true,
+  noiseDb = -65,
+  duration,
+}) {
+  if (!notes.length)
+    return unclear("No sung notes in this passage.", "Choose another phrase.");
+  const floor = Math.max(-64, noiseDb + 9);
+  const good = frames.filter((f) => voiced(f, floor));
+  if (good.length < 8 || noiseDb > -31)
+    return unclear(
+      "I couldn’t hear a clear singing voice.",
+      "Keep the microphone close, listen to the phrase, then try again.",
+    );
+  const clipped = frames.filter((f) => f.peak >= 0.985 && f.db > floor);
+  if (clipped.length > good.length * 0.06)
+    return unclear(
+      "The microphone is clipping.",
+      "Move a little farther from the microphone and repeat the phrase.",
+    );
+  const beat = 60 / bpm;
+  const attacks = findAttacks(frames, floor);
+  const { offset, times } = aligned(notes, attacks, beat);
+  const checks = notes.map((n, i) => {
+    const start = times[i] ?? n.start + offset;
+    const next = times[i + 1] ?? Infinity;
+    const from = start + Math.min(0.055, n.length * 0.2);
+    const to = Math.min(start + n.length * 0.88, next - 0.015);
+    const segment = good.filter((f) => f.time >= from && f.time <= to);
+    const coverage = Math.min(
+      1,
+      (segment.length * 0.01) / Math.max(0.01, to - from),
+    );
+    const cents = segment.map(
+      (f) => 1200 * Math.log2(f.hz / concertHz(n.midi)),
+    );
+    return {
+      n,
+      i,
+      start,
+      segment,
+      coverage,
+      cents: median(cents),
+      spread: quantile(cents, 0.85) - quantile(cents, 0.15),
+    };
+  });
+  const heard = checks.filter(
+    (c) => c.coverage >= 0.42 && c.segment.length >= 3,
+  );
+  if (heard.length < Math.max(1, Math.ceil(notes.length * 0.6)))
+    return unclear(
+      "Only part of the phrase came through.",
+      "Check the mic and try the whole phrase again.",
+    );
+  const octave = median(heard.map((c) => c.cents));
+  if (
+    Math.abs(Math.abs(octave) - 1200) < 75 &&
+    heard.filter((c) => Math.abs(c.cents - octave) < 80).length >=
+      heard.length * 0.7
+  )
+    return result(
+      "pitch",
+      "retry",
+      octave < 0
+        ? "You sang an octave below the tenor line."
+        : "You sang an octave above the tenor line.",
+      "Play the starting note, match its register, then sing the phrase.",
+    );
+  const missing = checks.find((c) => !heard.includes(c));
+  if (missing)
+    return result(
+      "pitch",
+      "retry",
+      "One note didn’t come through.",
+      cue(missing.n) + " Listen to the entry and try it again.",
+      { noteIndex: missing.i },
+    );
+  const fault = checks.find((c) => Math.abs(c.cents) > 35 || c.spread > 150);
+  if (fault) {
+    const drifting = Math.abs(fault.cents) <= 35;
+    const direction = fault.cents < 0 ? "low" : "high";
+    return result(
+      "pitch",
+      "retry",
+      drifting
+        ? "Find the center of this note."
+        : "This note landed " + direction + ".",
+      cue(fault.n) +
+        (drifting
+          ? " Listen, then sustain its center."
+          : " Your center was " +
+            Math.round(Math.abs(fault.cents)) +
+            " cents " +
+            direction +
+            "."),
+      { noteIndex: fault.i },
+    );
+  }
+  if (focus === "pitch")
+    return result(
+      "pitch",
+      "pass",
+      "The pitches are centered.",
+      "Try the same phrase with rhythm in focus.",
+    );
+  const tolerance = Math.max(0.065, Math.min(0.115, beat * 0.16));
+  for (let i = 0; i < notes.length; i++) {
+    if (times[i] === null) {
+      const repeat = i && notes[i - 1].midi === notes[i].midi;
+      return result(
+        "rhythm",
+        repeat ? "uncertain" : "retry",
+        repeat
+          ? "I couldn’t separate these syllables."
+          : "One entrance was unclear.",
+        cue(notes[i]) +
+          " Keep the pulse and give the syllable a clear beginning.",
+        { noteIndex: i },
+      );
+    }
+    const slip = times[i] - notes[i].start - offset;
+    if (Math.abs(slip) > tolerance)
+      return result(
+        "rhythm",
+        "retry",
+        "This entrance was " + (slip > 0 ? "late." : "early."),
+        cue(notes[i]) +
+          " About " +
+          Math.round(Math.abs(slip) * 1000) +
+          " ms from your pulse. Try it a little slower.",
+        { noteIndex: i },
+      );
+  }
+  // A consonant or register change can add acoustic candidates inside one written
+  // note. Judge a disruption only where there is affirmative rest or gap evidence.
+  if (notes[0].start > 0.23) {
+    const until = notes[0].start + offset - 0.075;
+    if (
+      good.filter((f) => f.time >= Math.max(0, offset + 0.05) && f.time < until)
+        .length *
+        0.01 >
+      notes[0].start * 0.45
+    )
+      return result(
+        "rhythm",
+        "retry",
+        "Wait through the opening rest.",
+        "Count the pickup before the first syllable.",
+        { noteIndex: 0 },
+      );
+  }
+  for (const { n, i, start } of checks) {
+    const end = start + n.length;
+    if (n.length > 0.65) {
+      const inside = good.filter(
+        (f) => f.time >= start + 0.1 && f.time < end - 0.08,
+      );
+      if (
+        inside.some(
+          (f, j) =>
+            j > 0 &&
+            f.time - inside[j - 1].time >
+              Math.max(0.14, Math.min(0.25, n.length * 0.25)),
+        )
+      )
+        return result(
+          "rhythm",
+          "retry",
+          "Keep the held vowel connected.",
+          cue(n) + " A gap interrupted the note.",
+          { noteIndex: i },
+        );
+    }
+    const next = notes[i + 1]?.start ?? duration;
+    const releaseLimit = Math.min(
+      end - 0.025,
+      (times[i + 1] ?? Infinity) - 0.055,
+    );
+    if (
+      !n.fermata &&
+      n.length > 0.48 &&
+      !good.some(
+        (f) =>
+          f.time >= end - Math.max(0.13, n.length * 0.2) &&
+          f.time <= releaseLimit,
+      )
+    )
+      return result(
+        "rhythm",
+        "retry",
+        "Carry the note to its release.",
+        cue(n) + " Count through the end of the note.",
+        { noteIndex: i },
+      );
+    if (next !== undefined && next - n.start - n.length > 0.23 && !n.fermata) {
+      const from = end + 0.095,
+        to = next + offset - 0.07;
+      if (
+        to > from &&
+        good.filter((f) => f.time >= from && f.time <= to).length * 0.01 >
+          (to - from) * 0.42
+      )
+        return result(
+          "rhythm",
+          "retry",
+          "Leave space for the rest.",
+          cue(n) + " Release before the next entrance.",
+          { noteIndex: i },
+        );
+    }
+  }
+  if (focus === "rhythm")
+    return result(
+      "rhythm",
+      "pass",
+      "Your entrances and holds fit the pulse.",
+      "Try an unguided take or add a dynamics exercise.",
+    );
+  if (!dynamicsOK)
+    return result(
+      "dynamics",
+      "uncertain",
+      "This mic can’t verify dynamics.",
+      "Use an input with automatic gain and noise suppression disabled.",
+    );
+  const target = dynamicsNote(notes);
+  const { n, segment, i } = checks.find((c) => c.n === target);
+  if (n.length < 0.48 || segment.length < 20)
+    return result(
+      "dynamics",
+      "uncertain",
+      "Choose a longer held note.",
+      "Slow the tempo or choose a phrase with a sustained vowel.",
+    );
+  const size = Math.max(3, Math.floor(segment.length * 0.28));
+  const change =
+    median(segment.slice(-size).map((f) => f.db)) -
+    median(segment.slice(0, size).map((f) => f.db));
+  const span =
+    quantile(
+      segment.map((f) => f.db),
+      0.9,
+    ) -
+    quantile(
+      segment.map((f) => f.db),
+      0.1,
+    );
+  const pass =
+    shape === "steady"
+      ? span <= 4
+      : shape === "grow"
+        ? change >= 3
+        : change <= -3;
+  const name = { steady: "steady", grow: "growing", taper: "tapering" }[shape];
+  return result(
+    "dynamics",
+    pass ? "pass" : "retry",
+    pass
+      ? "The held note matched your exercise."
+      : "Shape the held vowel again.",
+    cue(n) +
+      " Aim for a " +
+      name +
+      " sound. " +
+      (shape === "steady"
+        ? "Level range " + span.toFixed(1)
+        : "Level change " + (change > 0 ? "+" : "") + change.toFixed(1)) +
+      " dB.",
+    { noteIndex: i },
+  );
+}
+function cue(n) {
+  return (
+    "“" +
+    (n.lyric || "hold") +
+    "” on " +
+    noteName(n.midi) +
+    ", bar " +
+    (Math.floor(n.beat / 4) + 1) +
+    "."
+  );
+}
+
+export function recordRecall(
+  history,
+  key,
+  { review, hidden, bpm, target, day },
+) {
+  if (
+    review.kind !== "pass" ||
+    review.stage === "pitch" ||
+    !hidden ||
+    bpm < target
+  )
+    return history;
+  const days = history[key] || [];
+  if (days.includes(day)) return history;
+  return { ...history, [key]: [...days, day].slice(-2) };
+}

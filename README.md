@@ -1,0 +1,50 @@
+# Choirbench
+
+Learn the full tenor line of Handel’s *Hallelujah* from *Messiah*, one musical phrase at a time. Audio processing runs on the singer’s device. [Open the rehearsal room](https://aithnography.github.io/choirbench/)
+
+## Your first five minutes
+
+1. Choose **Opening Hallelujahs**, bars 4–5. Play **Hear phrase**. Listen for the dotted F♯4, the shorter D4 syllables, and the space before the second call.
+2. Choose **Sing phrase**. Stay quiet for the room check, take the starting pitch, then sing after four clicks. In **Pitch**, watch the center of a held vowel and read the single correction after the phrase.
+3. Once the pitches settle, choose **Rhythm**. Keep the same tempo. Give each “le”, “lu”, and “jah” its own entry. If a phrase is difficult, reduce the tempo and bring it back up when it feels secure.
+4. Try **Dynamics**. Choose a steady vowel, a gradual growth, or a taper on the held note named in the instructions. Keep your distance from the mic consistent. These are optional exercises selected by the singer.
+5. For a recall, choose **Hide for recall** and sing rhythm or dynamics at 120 BPM or faster. The starting pitch and count-in are still available. A successful take earns a local mark for that phrase and day. A second day completes the pair.
+
+The score contains all 387 tenor attacks in 94 bars, with 29 individually selectable practice phrases, the English underlay, and a printable tenor part. Source pitches sound in the tenor register, D3–A4 at A4 = 440 Hz. The edition's MIDI tempo is 120 BPM. The initial practice tempo is 88 BPM. [Score and provenance](public/score/SOURCE.md)
+
+## How it works
+
+- Rust compiled to SIMD WebAssembly runs a YIN-derived periodicity estimator in a Web Audio AudioWorklet. At 48 kHz the acoustic window is about 43 ms. The analyzer emits a timestamped observation every 10 ms. Reference tones and count-ins use the audio clock.
+- The singer gets one priority correction per take. Pitch comes first. Rhythm adds relative entrance, release and rest checks. Dynamics adds within-note level change when the browser confirms that mic processing is off. Live visual cues can be hidden.
+- Everything is static. Microphone samples stay inside the audio graph. There is no account, audio recording, analytics endpoint, or audio upload. The browser stores phrase marks and preferences locally.
+- The score and audio engine are independent. Add a new part by supplying sounding notes, lyric underlay, rests, and phrase boundaries. The current interface offers tenor only. [Design, pedagogy, thresholds and next-part plan](docs/design.md)
+
+## Run locally
+
+Use a current browser with Web Audio, AudioWorklet, WebAssembly SIMD, and microphone support. Chrome is the browser exercised by the end-to-end suite. Serve from HTTPS or localhost. The app needs no installation or build step to serve the checked-in public directory.
+
+```sh
+npm start
+# Open http://127.0.0.1:4173
+```
+
+## Test and rebuild
+
+With Node 22 or later:
+
+```sh
+npm ci
+npm test
+npm run bench
+npx playwright install chromium
+npm run test:browser
+```
+
+To use an installed Chromium browser, set `CHROME_BIN` to its executable. To rebuild the shipped detector, install Rust with rustup, then run `sh scripts/build-dsp.sh`. The toolchain and target are pinned in `rust-toolchain.toml`. To regenerate the score, run `uv run scripts/import-score.py`.
+
+The tests run synthesized singer audio through the shipped detector. The browser journeys drive actual controls and route independent PCM through a MediaStream and the production AudioWorklet. A separate evaluation uses recorded tenors and independently corrected annotations. [Measured results](docs/validation.md) · [Recorded-voice evaluation and reproduction](docs/voice-evaluation.md)
+
+## License
+
+MIT for the software. The Handel score and Joshua Koo’s Mutopia edition are public domain. The optional evaluation downloads third-party CC BY-NC audio and annotations separately. [Software license](LICENSE) · [Score credit](public/score/SOURCE.md) · [Evaluation data terms](https://doi.org/10.5281/zenodo.2649950)
+
