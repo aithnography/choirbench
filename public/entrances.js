@@ -36,7 +36,7 @@ export function assessEntrance(frames, note, bpm, noiseDb, outputDelay = 0) {
   const pitches = voiced
     .filter((f) => f.time >= onset + settle && f.time < onset + window)
     .map((f) => f.hz);
-  if (pitches.length < 3)
+  if (pitches.length < Math.max(3, Math.ceil((window - settle) * 45)))
     return unclear("The first vowel was too brief to judge.");
   const ordered = [...pitches].sort((a, b) => a - b);
   if (
@@ -74,6 +74,24 @@ export function assessEntrance(frames, note, bpm, noiseDb, outputDelay = 0) {
   // input delay is normal; this is a cue-finding exercise, not latency calibration.
   const difference = onset - Math.max(0, outputDelay);
   const tolerance = Math.max(0.16, (0.3 * 60) / bpm);
+  // An audible consonant or soft vowel can precede a stable pitch estimate.
+  // Use continuous energy adjoining the attack to bound the possible entrance.
+  let earliest = onset;
+  for (let i = frames.length - 1; i >= 0; i--) {
+    const f = frames[i];
+    if (f.time >= onset) continue;
+    if (onset - f.time > 0.15 || earliest - f.time > 0.021 || f.db < floor)
+      break;
+    earliest = f.time;
+  }
+  const earliestDifference = earliest - Math.max(0, outputDelay);
+  if (
+    (difference >= -tolerance && earliestDifference < -tolerance) ||
+    (difference > tolerance && earliestDifference <= tolerance)
+  )
+    return unclear(
+      "The starting pitch matched. The sound built up gradually, so I couldn’t place the entrance reliably.",
+    );
   if (Math.abs(difference) > tolerance)
     return {
       kind: "retry",

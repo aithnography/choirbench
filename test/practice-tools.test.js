@@ -37,6 +37,18 @@ test("enter on the pickup at bar 33 after two actual bars and distinguish pitch,
   assert.equal(judge(voice(0), 0.2).kind, "uncertain");
   assert.equal(judge([...voice(-1), ...voice(0)]).kind, "uncertain");
   assert.equal(judge([]).kind, "uncertain");
+  const gradual = Array.from({ length: 12 }, (_, i) => ({
+    time: -0.24 + i / 100,
+    hz: 0,
+    confidence: 0,
+    db: -38,
+    peak: 0.05,
+  }));
+  assert.equal(judge([...gradual, ...voice(-0.12)]).kind, "uncertain");
+  const patchy = voice(0).map((f, i) =>
+    i < 9 ? f : { ...f, confidence: 0.5 },
+  );
+  assert.equal(judge(patchy).kind, "uncertain");
 });
 
 test("short sessions choose a due recall that fits, a recurring score position and the preceding phrase", () => {
