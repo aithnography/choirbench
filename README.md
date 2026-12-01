@@ -4,9 +4,9 @@ Learn the full tenor line of Handel’s *Hallelujah* from *Messiah*, one musical
 
 ## Your first five minutes
 
-1. Choose **Opening Hallelujahs**, bars 4–5. Play **Hear phrase**. Listen for the dotted F♯4, the shorter D4 syllables, and the space before the second call.
+1. Choose **Opening Hallelujahs**, bars 4–5. The tenor staff opens with the lyrics under the notes. Tap the first note to hear the top-line F♯ at sounding pitch. Tap the quarter rest to see where to count the silence. Choose **Hear phrase** to follow the written notes in time.
 2. Choose **Sing phrase**. Stay quiet for the room check, take the starting pitch, then sing after four clicks. In **Pitch**, watch the center of a held vowel and read the single correction after the phrase.
-3. Once the pitches settle, choose **Rhythm**. Keep the same tempo. Give each “le”, “lu”, and “jah” its own entry. If a phrase is difficult, reduce the tempo and bring it back up when it feels secure.
+3. Once the pitches settle, choose **Rhythm**. Keep the same tempo. Give each “le”, “lu”, and “jah” its own entry. Choose **Practice this figure** after a missed entrance, or select a written note and choose **Practice around this note**. Echo the short model at a slower tempo, sing the figure from memory at your original tempo, then return to the whole phrase.
 4. Try **Dynamics**. Choose a steady vowel, a gradual growth, or a taper on the held note named in the instructions. Keep your distance from the mic consistent. These are optional exercises selected by the singer.
 5. For a recall, choose **Hide for recall** and sing rhythm or dynamics at 120 BPM or faster. The starting pitch and count-in are still available. A successful take earns a local mark for that phrase and day. A second day completes the pair.
 
@@ -40,10 +40,10 @@ npx playwright install chromium
 npm run test:browser
 ```
 
-For WebKit, run `npx playwright install webkit` and `npm run test:browser -- --browser=webkit`. Set `CHOIRBENCH_URL` to test a deployed copy. To use an installed Chromium browser, set `CHROME_BIN` to its executable. To rebuild the shipped detector, install Rust with rustup, then run `sh scripts/build-dsp.sh`. The toolchain and target are pinned in `rust-toolchain.toml`. To regenerate the score, run `uv run scripts/import-score.py`.
+For WebKit, run `npx playwright install webkit` and `npm run test:browser -- --browser=webkit`. Set `CHOIRBENCH_URL` to test a deployed copy. To use an installed Chromium browser, set `CHROME_BIN` to its executable. To rebuild the shipped detector, install Rust with rustup, then run `sh scripts/build-dsp.sh`. The toolchain and target are pinned in `rust-toolchain.toml`. To regenerate the score data, run `uv run scripts/import-score.py`. To engrave the staves from the original notation, run `uv run scripts/engrave-staves.py`.
 
 The tests run synthesized singer audio through the shipped detector. The browser journeys drive actual controls and route independent PCM through a MediaStream and the production AudioWorklet. A separate evaluation uses recorded tenors and independently corrected annotations. [Measured results](docs/validation.md) · [Recorded-voice evaluation and reproduction](docs/voice-evaluation.md)
 
 ## License
 
-MIT for the software. The Handel score and Joshua Koo’s Mutopia edition are public domain. The optional evaluation downloads third-party CC BY-NC audio and annotations separately. [Software license](LICENSE) · [Score credit](public/score/SOURCE.md) · [Evaluation data terms](https://doi.org/10.5281/zenodo.2649950)
+MIT for the software. The Handel score and Joshua Koo’s Mutopia edition are public domain. The engraved SVGs include Leipzig music glyphs under the [SIL Open Font License](public/score/staves/Leipzig-OFL.txt). The optional evaluation downloads third-party CC BY-NC audio and annotations separately. [Software license](LICENSE) · [Score credit](public/score/SOURCE.md) · [Evaluation data terms](https://doi.org/10.5281/zenodo.2649950)

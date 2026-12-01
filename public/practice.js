@@ -23,6 +23,63 @@ export function getPassage(score, phrase, bpm) {
     }));
 }
 
+// Work on a short musical figure, keeping a pickup or preceding rest audible.
+// A continuation syllable belongs with the note that began its vowel.
+export function repairFigure(notes, index, phrase) {
+  let first = index,
+    last = index;
+  const gapBefore = (i) =>
+    notes[i].beat - notes[i - 1].beat - notes[i - 1].duration;
+  while (first > 0 && index - first < 2 && gapBefore(first) < 0.5) first--;
+  while (
+    last + 1 < notes.length &&
+    last - index < 2 &&
+    gapBefore(last + 1) < 0.5
+  )
+    last++;
+  // Finish short words (e.g. all four syllables of Hallelujah). The edition's
+  // underlay already supplies the corresponding unbroken English text.
+  const words = (phrase.text || "").toLowerCase().match(/[a-z]+/g) || [];
+  let word = 0,
+    part = "";
+  const ids = notes.map((n) => {
+    if (n.lyric === "—") return null;
+    const syllable = n.lyric.toLowerCase().replace(/[^a-z]/g, "");
+    const id = word;
+    part += syllable;
+    if (part === words[word]) {
+      word++;
+      part = "";
+    }
+    return id;
+  });
+  if (word === words.length && words.length && !part) {
+    for (let i = 1; i < ids.length; i++)
+      if (ids[i] === null) ids[i] = ids[i - 1];
+    while (first > 0 && ids[first] === ids[first - 1]) first--;
+    while (last + 1 < notes.length && ids[last] === ids[last + 1]) last++;
+  }
+  while (first > 0 && notes[first].lyric === "—") first--;
+  while (last + 1 < notes.length && notes[last + 1].lyric === "—") last++;
+  const precedingEnd = first
+    ? notes[first - 1].beat + notes[first - 1].duration
+    : phrase.startBeat;
+  const startBeat = Math.max(precedingEnd, notes[first].beat - 1);
+  const lastNote = notes[last];
+  const endBeat = Math.min(
+    notes[last + 1]?.beat ?? phrase.endBeat,
+    lastNote.beat + lastNote.duration + 1,
+  );
+  return {
+    startBeat,
+    endBeat,
+    text: notes
+      .slice(first, last + 1)
+      .map((n) => n.lyric)
+      .join(" · "),
+  };
+}
+
 function voiced(frame, floor) {
   return frame.hz > 0 && frame.confidence >= 0.85 && frame.db >= floor;
 }
@@ -184,6 +241,55 @@ export function evaluate({
   const beat = 60 / bpm;
   const attacks = findAttacks(frames, floor);
   const { offset, times } = aligned(notes, attacks, beat);
+  const review = assessNotes({
+    notes,
+    good,
+    beat,
+    focus,
+    shape,
+    dynamicsOK,
+    duration,
+    offset,
+    times,
+  });
+  return { ...review, pulseOffset: offset };
+}
+
+// A change of pitch alone cannot establish a second syllable on the same
+// written note. Look for a new voiced entrance or a consonant-shaped level dip.
+function hasNewSyllable(good, time) {
+  const local = good.filter((f) => Math.abs(f.time - time) <= 0.13);
+  for (let i = 0; i < local.length; i++) {
+    const current = local[i];
+    if (Math.abs(current.time - time) > 0.045) continue;
+    // Three 10 ms hops between voiced observations leave at least two absent.
+    if (i === 0 || current.time - local[i - 1].time > 0.029) return true;
+    const before = local
+      .slice(0, i)
+      .filter((f) => current.time - f.time <= 0.08);
+    const after = local
+      .slice(i + 1)
+      .filter((f) => f.time - current.time <= 0.08);
+    if (
+      before.filter((f) => f.db >= current.db + 6).length >= 2 &&
+      after.filter((f) => f.db >= current.db + 6).length >= 2
+    )
+      return true;
+  }
+  return false;
+}
+
+function assessNotes({
+  notes,
+  good,
+  beat,
+  focus,
+  shape,
+  dynamicsOK,
+  duration,
+  offset,
+  times,
+}) {
   const checks = notes.map((n, i) => {
     const start = times[i] ?? n.start + offset;
     const next = times[i + 1] ?? Infinity;
@@ -268,8 +374,10 @@ export function evaluate({
     );
   const tolerance = Math.max(0.065, Math.min(0.115, beat * 0.16));
   for (let i = 0; i < notes.length; i++) {
-    if (times[i] === null) {
-      const repeat = i && notes[i - 1].midi === notes[i].midi;
+    const repeat =
+      i > 0 && Math.round(notes[i - 1].midi) === Math.round(notes[i].midi);
+    if (repeat && notes[i].lyric === "—") continue;
+    if (times[i] === null || (repeat && !hasNewSyllable(good, times[i]))) {
       return result(
         "rhythm",
         repeat ? "uncertain" : "retry",

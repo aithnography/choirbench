@@ -13,14 +13,14 @@
       <div class="wrap top">
         <a class="brand" href="./"
           ><img src="./mark.svg" alt="" width="32" height="32" />Choirbench</a
-        ><span>Personal rehearsal room</span>
+        ><span>Tenor rehearsal</span>
       </div>
     </header>
     <main class="wrap">
       <section class="piece">
         <div>
           <p class="eyebrow">G. F. Handel <span> / </span> Messiah, HWV 56</p>
-          <h1>Hallelujah<span>.</span></h1>
+          <h1>Hallelujah</h1>
         </div>
         <div class="part">
           <strong>Tenor</strong
@@ -46,11 +46,28 @@
           <div class="paperhead">
             <strong id="bars">Tenor line</strong><span id="position"></span>
           </div>
-          <div
-            id="chart"
-            tabindex="0"
-            aria-label="Scrollable tenor pitch and rhythm guide"
-          ></div>
+          <div class="scoretools">
+            <div class="seg" role="group" aria-label="Music display">
+              <button id="view-staff" aria-pressed="true">Sheet music</button>
+              <button id="view-pitch" aria-pressed="false">Pitch guide</button>
+            </div>
+            <span id="chart-hint">Select a note to hear it.</span>
+          </div>
+          <div id="chart">
+            <div id="staff" aria-label="Engraved tenor part"></div>
+            <div
+              id="pitch-chart"
+              hidden
+              tabindex="0"
+              aria-label="Target pitch guide"
+            ></div>
+          </div>
+          <div class="note-inspector">
+            <p id="note-detail" aria-live="polite" hidden></p>
+            <button id="practice-selection" hidden>
+              Practice around this note
+            </button>
+          </div>
           <p id="lyrics"></p>
         </div>
         <div class="transport">
@@ -59,7 +76,8 @@
           ><button id="listen" disabled>
             <span aria-hidden="true">▷</span> Hear phrase</button
           ><button id="starting" disabled>Starting note</button
-          ><button id="stop" hidden>Stop</button>
+          ><button id="stop" hidden>Stop</button
+          ><button id="leave-drill" hidden>Back to whole phrase</button>
         </div>
       </section>
       <section class="settings" aria-label="Practice settings">
@@ -122,6 +140,14 @@
           Sing alone, an arm’s length or less from a fixed microphone. Stay
           quiet for the brief room check. The starting pitch and four clicks
           finish before your turn. Headphones help in a reverberant room.
+        </p>
+        <p>
+          Read the tenor staff as the notes sound. The small 8 below the treble
+          clef means the notes sound an octave below their written pitch. Select
+          a note to hear it; use the arrow keys and Enter on a keyboard. After a
+          missed entrance, “Practice this figure” plays the short passage for
+          you to echo. Then try it from memory at your chosen tempo and sing the
+          whole phrase again.
         </p>
         <p>
           Start with pitch. Rhythm adds entrances, holds, and rests, measured

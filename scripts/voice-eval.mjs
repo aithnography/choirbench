@@ -3,11 +3,15 @@
 import { createHash } from 'node:crypto';
 import { execFile } from 'node:child_process';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 import { promisify } from 'node:util';
 import { inflateRawSync } from 'node:zlib';
-import { evaluate, findAttacks, median } from '../public/practice.js';
+import { pathToFileURL } from 'node:url';
 import { Analyzer } from '../public/audio/analyzer.js';
+
+// To reproduce a historical scorer, pass its local ES module as argument 3.
+const scoringModule = process.argv[3] ? pathToFileURL(resolve(process.argv[3])) : new URL('../public/practice.js', import.meta.url);
+const { evaluate, findAttacks, median } = await import(scoringModule);
 
 const archive = 'https://zenodo.org/records/2649950/files/ChoralSingingDataset.zip';
 const tracks = [
@@ -23,10 +27,22 @@ const tracks = [
     notes: [1071156280, 3727, '24533d7c90f2cd2058b7e189f39d49844d6a14aa34abafd604d2ea7df04746ad'],
     f0: [1039906989, 204896, '9eaba87b27267195334a8c539a0b907d5de1328f429157f6bc0ac9105f3119fc'],
   },
+  {
+    id: 'CSD_LI_tenor_3',
+    wav: [704445546, 27359338, '05cc24583c833b267d1f2a8f0b2109818ebc00cfcfa2336dc33bd099dc8e36a0'],
+    notes: [1071140213, 2846, 'fd4c1197c68d2bb85502f22589e88ba6ca1721a1445b8578b3c764424d21b0e8'],
+    f0: [731805000, 349143, '65a71d0dbcc5f60ce279c543345181473ff9d9e101c7948966d03f54a8bd941e'],
+  },
+  {
+    id: 'CSD_ND_tenor_4',
+    wav: [1055444944, 15475730, '62e54fdbe6d9db544379665dbeb9e14208dedec48da4b3bfc6f66137a1b797e3'],
+    notes: [1071156280, 3727, '24533d7c90f2cd2058b7e189f39d49844d6a14aa34abafd604d2ea7df04746ad'],
+    f0: [1070920790, 204877, 'de5933b7d2f2f92a2b42b594fa272df5b0f86ed23674e1b2d1c02e8ee1cbfb1b'],
+  },
 ];
 
 const cache = process.argv[2];
-if (!cache) throw new Error('Provide a directory for the two optional research recordings.');
+if (!cache) throw new Error('Provide a directory for the four optional research recordings.');
 await mkdir(cache, { recursive: true });
 
 // Bounded requests avoid very large partial responses on long research tracks.
@@ -50,7 +66,7 @@ async function fetchMember(start, size) {
     }
     chunks.push(...await Promise.all(batch));
   }
-  return inflateRawSync(Buffer.concat(chunks), { maxOutputLength: 30 * 1024 * 1024 });
+  return inflateRawSync(Buffer.concat(chunks), { maxOutputLength: 40 * 1024 * 1024 });
 }
 
 async function member(track, extension) {
@@ -149,6 +165,7 @@ function compareAttacks(attacks, notes) {
     detectedAttacks: attacks.length,
     precisionAt80msPercent: percent(deviations.length, attacks.length),
     recallAt80msPercent: percent(deviations.length, notes.length),
+    f1At80msPercent: percent(2 * deviations.length, attacks.length + notes.length),
     medianMatchedErrorMs: Number(median(deviations).toFixed(2)),
   };
 }
@@ -158,6 +175,7 @@ function compareAttacks(attacks, notes) {
 function replayWindows(frames, reference, notes, roomDb) {
   const results = {};
   let skipped = 0;
+  const perturbed = { pitch: {}, timing: {} };
   for (let i = 0; i + 5 <= notes.length; i += 5) {
     const origin = notes[i][0];
     const passage = notes.slice(i, i + 5).map(([time, , length], beat) => {
@@ -172,11 +190,28 @@ function replayWindows(frames, reference, notes, roomDb) {
     const duration = passage.at(-1).start + passage.at(-1).length;
     const audio = frames.filter(f => f.time >= origin - 0.15 && f.time <= origin + duration + 0.08)
       .map(f => ({ ...f, time: f.time - origin }));
-    const review = evaluate({ notes: passage, frames: audio, bpm: 94, focus: 'rhythm', noiseDb: roomDb, duration });
+    const assess = targets => evaluate({ notes: targets, frames: audio, bpm: 94, focus: 'rhythm', noiseDb: roomDb, duration });
+    const review = assess(passage);
     const key = review.stage + '/' + review.kind;
     results[key] = (results[key] ?? 0) + 1;
+    // Introduce one known conflict into an otherwise accepted performance.
+    // Preserve the release and surrounding notes on a displaced entrance.
+    if (review.kind === 'pass') {
+      const targetIndex = 2;
+      const target = passage[targetIndex];
+      for (const type of ['pitch', 'timing']) {
+        if (type === 'timing' && target.length < 0.36) continue;
+        const changed = type === 'pitch' ? { ...target, midi: target.midi + 1 } :
+          { ...target, start: target.start + 0.18, length: target.length - 0.18 };
+        const trial = assess(passage.map((n, j) => j === targetIndex ? changed : n));
+        const stage = type === 'pitch' ? 'pitch' : 'rhythm';
+        const category = trial.kind === 'pass' ? 'passed' :
+          trial.kind === 'retry' && trial.stage === stage && trial.noteIndex === targetIndex ? 'localized' : 'otherFeedback';
+        perturbed[type][category] = (perturbed[type][category] ?? 0) + 1;
+      }
+    }
   }
-  return { skippedNoReference: skipped, outcomes: results };
+  return { skippedNoReference: skipped, outcomes: results, perturbationsOfAcceptedWindows: perturbed };
 }
 
 let module;

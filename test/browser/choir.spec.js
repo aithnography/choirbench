@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { sing } from "../singer.js";
-import { getPassage } from "../../public/practice.js";
+import { getPassage, concertHz } from "../../public/practice.js";
 const score = JSON.parse(
   readFileSync(
     new URL("../../public/score/hallelujah-tenor.json", import.meta.url),
@@ -20,6 +20,14 @@ async function instrument(page, { deny = false, agc = false } = {}) {
         constructor(options) {
           super(options);
           ac = this;
+          // Keep the real render clock and graph running with silent speaker output.
+          // The independent microphone fixture still feeds its MediaStream at full level.
+          this.silentOutput = this.createGain();
+          this.silentOutput.gain.value = 0;
+          this.silentOutput.connect(super.destination);
+        }
+        get destination() {
+          return this.silentOutput;
         }
         createOscillator() {
           const osc = super.createOscillator(),
@@ -92,14 +100,20 @@ async function tempo(page, value) {
   await expect(page.locator("#tempo-out")).toHaveText(value + " BPM");
 }
 async function setupSinger(page, { index = 0, bpm = 120, opts = {} } = {}) {
-  const p = score.phrases[index],
-    rate = 24000;
-  const samples = sing(
+  const p = score.phrases[index];
+  await feedSinger(
+    page,
     getPassage(score, p, bpm),
     ((p.endBeat - p.startBeat) * 60) / bpm,
-    rate,
+    bpm,
     opts,
   );
+  await page.locator("#phrase").selectOption(String(index));
+  await tempo(page, bpm);
+}
+async function feedSinger(page, passage, duration, bpm, opts = {}) {
+  const rate = 24000;
+  const samples = sing(passage, duration, rate, opts);
   const encoded = Buffer.from(samples.buffer).toString("base64");
   await page.evaluate(
     (f) => {
@@ -107,8 +121,6 @@ async function setupSinger(page, { index = 0, bpm = 120, opts = {} } = {}) {
     },
     { encoded, rate, bpm },
   );
-  await page.locator("#phrase").selectOption(String(index));
-  await tempo(page, bpm);
 }
 async function verdict(page, re) {
   await expect(page.locator("#verdict")).toHaveText(re, { timeout: 26000 });
@@ -244,4 +256,118 @@ test("the section leader hears a delayed second call, then the singer restores t
   await setupSinger(page, { opts: { offset: 0.18 } });
   await page.locator("#sing").click();
   await verdict(page, /entrances and holds/);
+});
+
+test("read the tenor staff, audition a dotted note, count a rest, and follow the actual syllables", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await instrument(page);
+  const staff = page.locator("#staff");
+  await expect(page.locator("#view-staff")).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await expect(staff.locator(".notehead")).toHaveCount(8);
+  await expect(staff.locator(".syl")).toHaveCount(8);
+  const first = staff.locator('[data-beat="12"]');
+  await first.locator(".notehead").click();
+  await expect(page.locator("#note-detail")).toContainText(
+    "F♯ on the top line",
+  );
+  await expect(page.locator("#note-detail")).toContainText(
+    "dotted quarter note (1½ beats)",
+  );
+  const output = await page.evaluate(() => window.audioProbe.output.at(-1)[0]);
+  expect(Math.abs(output - concertHz(66))).toBeLessThan(0.01);
+  await first.focus();
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("Enter");
+  await expect(page.locator("#note-detail")).toContainText("bar 4, beat 2½");
+  await staff.locator(".rest").first().click();
+  await expect(page.locator("#note-detail")).toContainText("1 beat of silence");
+  await staff.locator(".clef").click();
+  await expect(page.locator("#note-detail")).toContainText("octave lower");
+  await staff.locator(".keySig").click();
+  await expect(page.locator("#note-detail")).toContainText(
+    "every F and C sharp",
+  );
+  await page.locator("#listen").click();
+  await expect(first).toHaveClass(/sounding/);
+  await page.locator("#stop").click();
+  await expect(staff.locator(".sounding")).toHaveCount(0);
+  await page.locator("#phrase").selectOption("22");
+  await expect(staff.locator('[data-beat="296"] .notehead')).toHaveCount(2);
+  await expect(staff.locator("g.tie")).not.toHaveCount(0);
+  await page.locator("#phrase").selectOption("28");
+  await expect(staff.locator("g.fermata")).toHaveCount(1);
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= window.innerWidth,
+    ),
+  ).toBe(true);
+});
+
+test("repair the second Hallelujah, retrieve it at tempo, then put it back in the full phrase", async ({
+  page,
+}) => {
+  await instrument(page);
+  await setupSinger(page, { opts: { detune: { 4: 80 } } });
+  await page.locator("#sing").click();
+  await verdict(page, /landed high/);
+  await expect(page.locator('#staff [data-beat="16"]')).toHaveClass(/trouble/);
+  await page.locator("#view-pitch").click();
+  await expect(page.locator("path.sung-trace")).toHaveAttribute("d", /M.+L/);
+  const figure = { startBeat: 15, endBeat: 19 };
+  // This expectation is taken from bars 4–5, independently of the app's figure picker.
+  await feedSinger(page, getPassage(score, figure, 96), (4 * 60) / 96, 96);
+  await page
+    .getByRole("button", { name: "Practice this figure", exact: true })
+    .click();
+  await expect(page.locator("#verdict")).toHaveText("Listen to the figure.", {
+    timeout: 5000,
+  });
+  await expect(page.locator("#position")).toHaveText("Echo · 96 BPM");
+  await expect(page.locator('#staff [data-beat="12"]')).toHaveClass(/outside/);
+  await verdict(page, /You matched the figure/);
+  expect(
+    await page.evaluate(
+      () =>
+        window.audioProbe.output.filter(
+          ([f]) => Math.abs(f - 369.994) < 0.05 || Math.abs(f - 293.665) < 0.05,
+        ).length,
+    ),
+  ).toBe(4);
+  await feedSinger(page, getPassage(score, figure, 120), 2, 120);
+  await page.getByRole("button", { name: "Try from memory" }).click();
+  await expect(page.locator("#chart")).toBeHidden();
+  await verdict(page, /Ready for the whole phrase/);
+  expect(await page.evaluate(() => window.audioProbe.output.length)).toBe(4);
+  await expect(page.locator("#progress")).toHaveText("No recall marks yet");
+  const whole = score.phrases[0];
+  await feedSinger(page, getPassage(score, whole, 120), 3.5, 120);
+  await page.getByRole("button", { name: "Sing whole phrase" }).click();
+  await verdict(page, /pitches are centered/);
+  await expect(page.locator("#tempo-out")).toHaveText("120 BPM");
+  await expect(page.locator("#position")).toHaveText("Phrase 1 of 29");
+  await expect(page.locator("#staff .outside")).toHaveCount(0);
+});
+
+test("leave a selected-note drill during the model and resume the full score", async ({
+  page,
+}) => {
+  await instrument(page);
+  await setupSinger(page);
+  await page.locator('#staff [data-beat="16"] .notehead').click();
+  await page.locator("#practice-selection").click();
+  await expect(page.locator("#verdict")).toHaveText("Listen to the figure.");
+  await page.locator("#leave-drill").click();
+  await expect(page.locator("#position")).toHaveText("Phrase 1 of 29");
+  expect(
+    await page.evaluate(() =>
+      window.audioProbe.streams.every((t) => t.readyState === "ended"),
+    ),
+  ).toBe(true);
+  await expect(page.locator("#staff .outside")).toHaveCount(0);
+  await expect(page.locator("#progress")).toHaveText("No recall marks yet");
 });

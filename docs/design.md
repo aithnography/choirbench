@@ -10,15 +10,17 @@ Duke, Simmons and Cash observed 17 advanced pianists learning a short passage. T
 
 | Step | Singer’s task | What the tool does |
 | --- | --- | --- |
-| Hear | Listen once or take only the opening pitch. | Synthesizes the selected tenor phrase in concert pitch, preserving rests, note changes and rearticulations. Links the engraved tenor part. |
+| Hear | Listen once or take only the opening pitch. | Synthesizes the selected tenor phrase in concert pitch, preserving rests, note changes and rearticulations. Follows noteheads and rests on the engraved tenor staff. Selecting a note plays it at the chosen tempo. For a tie, either head plays the complete hold with one attack. Selecting a clef, key signature, rest, tie, slur, time signature or fermata explains the symbol in context. |
 | Imitate | Sing with a four-beat count-in and optional visual guide. | Measures a short quiet-room sample, plays the cue and clicks, then listens with the guide audio silent. |
 | Locate | Identify one thing to change. | Reports a syllable, sounding note and bar where available. An unclear signal produces an indeterminate result. |
-| Repair | Slow down, replay or repeat the phrase. | Keeps the same phrase and focus. The singer can switch freely between pitch, rhythm and dynamics. |
+| Repair | Slow down, replay or repeat the phrase. | Plays a short figure around the marked note at about 80% tempo, rounded to the nearest 4 BPM with a 48 BPM floor. After an echo, the singer retrieves the figure at the original tempo before returning to the full phrase. Only the full phrase qualifies for recall marks. |
 | Retrieve | Hide the guide, sing in time, then return another day. | Records up to two distinct successful recall days per piece, part and phrase at source tempo or faster. |
 
 The score preserves rests within phrases, changes of pitch on one vowel, written ties, and rearticulations on the same pitch. For example, “Kings” in bars 75–76 holds D4 over a barline before “and” begins on D4 again. The singer determines the final fermata release. [Edition and import](../public/score/SOURCE.md)
 
 ## Signal and feedback
+
+The optional **Your pitch** view overlays confident voiced samples on the sounding target. It aligns the take to the same relative pulse used for scoring and breaks the line when voicing disappears. It holds pitch observations from the latest take in memory.
 
 **Capture.** Request mono microphone input with gain control, noise suppression and echo cancellation off. Read back the settings. Missing confirmation still permits pitch and rhythm and makes the dynamics verdict indeterminate. Never monitor the input through the speakers. A room check, starting note, count-in and fixed practice period are distinct audio-clock intervals. The guide finishes before the take. A loud external singer or external playback can still be mistaken for the intended voice.
 
@@ -32,7 +34,7 @@ The score preserves rests within phrases, changes of pitch on one vowel, written
 
 ## Independent design review
 
-Anthropic Claude Fable 5.2 reviewed the plan before the implementation was finalized. Its suggestions adopted here include confidence-based abstention, explicit octave feedback, relative rhythm, microphone setting verification, sample-counter timing, and unguided returns at tempo on separate days. Its proposed loopback calibration would be needed for an absolute entrance-timing claim. The current tool grades relative pulse. Its suggested device and singer trials are listed in the validation guide.
+Anthropic Claude Fable 5.2 reviewed the plan before implementation and reviewed the revision to the rehearsal loop. Its recommendations shaped confidence-based abstention, explicit octave feedback, relative rhythm, microphone setting verification and sample-counter timing. For a difficult figure, it recommended moving from a modeled slow echo to an unguided attempt at the singer’s chosen tempo before reinserting the figure into its phrase. The current tool grades relative pulse. Fable recommended loopback calibration to assess absolute entrance timing, and device and singer trials are listed in the validation guide.
 
 ## Adding a voice next
 

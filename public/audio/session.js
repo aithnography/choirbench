@@ -61,16 +61,31 @@ export class Session {
     // The processor writes no output. Monitoring a singer here would create feedback.
     this.processor.connect(ac.destination);
   }
-  tone(hz, start, length, gain = 0.13, type = "triangle") {
+  tone(
+    hz,
+    start,
+    length,
+    gain = 0.13,
+    type = "triangle",
+    continuation = [],
+    envelope = [],
+  ) {
     const ac = this.context,
       osc = ac.createOscillator(),
       env = ac.createGain();
     const end = start + length;
     osc.type = type;
     osc.frequency.value = hz;
+    for (const change of continuation)
+      osc.frequency.setValueAtTime(change.hz, change.at);
     env.gain.setValueAtTime(0, start);
     env.gain.linearRampToValueAtTime(gain, start + Math.min(0.016, length / 5));
-    env.gain.setValueAtTime(gain, Math.max(start + 0.017, end - 0.04));
+    for (const point of envelope)
+      env.gain.exponentialRampToValueAtTime(point.gain, point.at);
+    env.gain.setValueAtTime(
+      envelope.at(-1)?.gain ?? gain,
+      Math.max(start + 0.017, end - 0.04),
+    );
     env.gain.linearRampToValueAtTime(0, end);
     osc.connect(env).connect(ac.destination);
     osc.start(start);
@@ -80,13 +95,53 @@ export class Session {
       env.disconnect();
     };
   }
-  reference(notes, origin) {
-    for (const n of notes)
-      this.tone(
-        concertHz(n.midi),
-        origin + n.start,
-        Math.max(0.055, n.length - 0.035),
+  reference(notes, origin, exercise = null) {
+    for (let i = 0; i < notes.length; ) {
+      const first = notes[i++];
+      const syllable = [first];
+      while (
+        i < notes.length &&
+        notes[i].lyric === "—" &&
+        Math.abs(
+          notes[i].start - syllable.at(-1).start - syllable.at(-1).length,
+        ) < 0.001
+      )
+        syllable.push(notes[i++]);
+      const start = origin + first.start;
+      const last = syllable.at(-1);
+      const length = Math.max(
+        0.055,
+        last.start + last.length - first.start - 0.035,
       );
+      const continuation = syllable
+        .slice(1)
+        .map((n) => ({ at: origin + n.start, hz: concertHz(n.midi) }));
+      const target = exercise && syllable.find((n) => n.beat === exercise.beat);
+      let gain = 0.13;
+      const envelope = [];
+      if (target && exercise.shape !== "steady" && target.length > 0.15) {
+        const initial = exercise.shape === "grow" ? 0.075 : 0.17;
+        const final = exercise.shape === "grow" ? 0.17 : 0.075;
+        if (target === first) gain = initial;
+        else envelope.push({ at: origin + target.start, gain: initial });
+        envelope.push({
+          at: Math.min(
+            start + length - 0.045,
+            origin + target.start + target.length - 0.08,
+          ),
+          gain: final,
+        });
+      }
+      this.tone(
+        concertHz(first.midi),
+        start,
+        length,
+        gain,
+        "triangle",
+        continuation,
+        envelope,
+      );
+    }
   }
   count(origin, beat) {
     for (let i = 0; i < 4; i++)

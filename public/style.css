@@ -163,7 +163,7 @@ footer,
   scrollbar-width: thin;
   min-height: 125px;
 }
-#chart svg {
+#pitch-chart svg {
   display: block;
   height: 126px;
   width: 100%;
@@ -178,13 +178,13 @@ footer,
 .lane {
   stroke: #e5e8dc;
 }
-.note {
+#pitch-chart .note {
   fill: #557c66;
 }
-.note.active {
+#pitch-chart .note.active {
   fill: #a57221;
 }
-.note.problem {
+#pitch-chart .note.problem {
   fill: #b15e40;
 }
 .pitch-text,
@@ -453,4 +453,153 @@ footer a {
   .performing .feedback h2 {
     margin-top: 6px;
   }
+}
+
+/* The engraved score keeps its own proportions even on a narrow music stand. */
+.piece {
+  margin: 25px 0 20px;
+}
+.piece h1 {
+  font-size: clamp(2.9rem, 6vw, 4.2rem);
+}
+.scoretools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 12px;
+}
+.scoretools .seg button {
+  font-size: 0.82rem;
+  padding: 5px 10px;
+}
+#chart-hint,
+#note-detail {
+  font-size: 0.87rem;
+  color: #4a6050;
+}
+#note-detail {
+  margin: 0.45rem 0 0.2rem;
+}
+#chart {
+  overflow: visible;
+  min-height: 0;
+}
+#staff,
+#pitch-chart {
+  overflow: auto;
+  scrollbar-width: thin;
+}
+#staff > svg {
+  display: block;
+  width: auto;
+  min-width: 0;
+  height: auto;
+  max-width: none;
+}
+#staff [data-beat] {
+  cursor: pointer;
+}
+#staff [data-beat].outside {
+  opacity: 0.23;
+  cursor: default;
+}
+#staff
+  [data-beat]:is(.sounding, .selected, .trouble, :focus-visible)
+  .notehead {
+  color: var(--note-color, #00735e);
+  fill: currentColor;
+}
+#staff [data-beat].trouble {
+  --note-color: #ae3e19;
+}
+#staff [data-beat]:is(.sounding, .selected, :focus-visible) .notehead {
+  filter: drop-shadow(0 0 2px #9ac990);
+}
+#staff [data-beat]:focus-visible {
+  outline: 2px solid #49765d;
+  outline-offset: 2px;
+}
+#pitch-chart svg {
+  height: 126px;
+  width: 100%;
+}
+.sung-trace {
+  stroke: #943f13;
+  fill: none;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+.in-drill .settings {
+  display: none;
+}
+.in-drill .feedback {
+  margin-top: 14px;
+}
+#leave-drill {
+  margin-left: auto;
+}
+@media (max-width: 620px) {
+  .scoretools {
+    align-items: flex-start;
+  }
+  .scoretools .seg {
+    flex-shrink: 0;
+  }
+  #chart-hint {
+    max-width: 13em;
+    text-align: right;
+    font-size: 0.78rem;
+  }
+  .piece {
+    margin: 21px 0 16px;
+  }
+}
+
+#staff > svg {
+  margin: 0 auto;
+}
+#staff :is(.note-hit, .symbol-hit) {
+  fill: transparent;
+  stroke: none;
+  pointer-events: all;
+}
+#staff .sounding .note-hit,
+#staff .selected .note-hit {
+  fill: #d5ebc6;
+}
+#staff .trouble .note-hit {
+  fill: #ffe3bc;
+}
+#staff g[role="button"] {
+  cursor: pointer;
+}
+#staff .outside {
+  pointer-events: none;
+}
+#staff .rest.sounding,
+#staff .mRest.sounding {
+  color: #00735e;
+  filter: drop-shadow(0 0 3px #9ac990);
+}
+
+.note-inspector {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
+  flex-wrap: wrap;
+}
+.note-inspector button {
+  font-size: 0.82rem;
+  padding: 5px 9px;
+}
+
+#staff .note-hit {
+  fill-opacity: 0.58;
+}
+.desk + .feedback {
+  margin-top: 12px;
 }

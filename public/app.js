@@ -6,7 +6,9 @@ import {
   median,
   noteName,
   recordRecall,
+  repairFigure,
 } from "./practice.js";
+import { Staff } from "./notation.js";
 import { Session } from "./audio/session.js";
 
 const $ = (id) => document.getElementById(id);
@@ -45,7 +47,76 @@ $("guide").value = prefs.guide === "off" ? "off" : "on";
 $("shape").value = ["steady", "grow", "taper"].includes(prefs.shape)
   ? prefs.shape
   : "steady";
-const bpm = () => Number($("tempo").value);
+let drill = null,
+  lastTake = null,
+  audition = null,
+  auditionTimer,
+  display = "staff",
+  pickedNote = null;
+const fullBpm = () => Number($("tempo").value);
+const bpm = () =>
+  drill?.step === "echo"
+    ? Math.max(48, 4 * Math.round((fullBpm() * 0.8) / 4))
+    : fullBpm();
+const stage = () => drill?.stage || focus;
+function explainSymbol(text) {
+  stopAudition();
+  $("practice-selection").hidden = true;
+  $("note-detail").textContent = text;
+  $("note-detail").hidden = false;
+}
+const staff = new Staff($("staff"), auditionNote, explainSymbol);
+function stopAudition() {
+  clearTimeout(auditionTimer);
+  audition?.close();
+  audition = null;
+}
+async function auditionNote(n, description) {
+  if (session) return;
+  stopAudition();
+  pickedNote = n;
+  $("practice-selection").hidden = Boolean(drill);
+  $("note-detail").textContent = description;
+  $("note-detail").hidden = false;
+  let a;
+  try {
+    a = audition = new Session();
+    await a.context.resume();
+    if (a !== audition) return;
+    a.tone(concertHz(n.midi), a.context.currentTime + 0.012, n.length);
+    auditionTimer = setTimeout(stopAudition, 1000 * n.length + 100);
+  } catch {
+    if (a === audition) {
+      stopAudition();
+      $("note-detail").textContent += " · Audio unavailable";
+    }
+  }
+}
+function setDisplay(view) {
+  display = view;
+  const engraved = view === "staff";
+  $("lyrics").hidden = engraved;
+  $("staff").hidden = !engraved;
+  $("pitch-chart").hidden = engraved;
+  if (engraved) staff.prepareHitAreas();
+  $("view-staff").setAttribute("aria-pressed", engraved);
+  $("view-pitch").setAttribute("aria-pressed", !engraved);
+  $("view-pitch").textContent = lastTake?.trace.length
+    ? "Your pitch"
+    : "Pitch guide";
+  $("chart-hint").textContent = engraved
+    ? "Select a note to hear it, or a symbol to read it."
+    : lastTake?.trace.length
+      ? "Green: score · Copper: your voice, aligned to your pulse"
+      : "Sounding pitches";
+  $("chart-hint").hidden = !!session;
+}
+$("view-staff").onclick = () => setDisplay("staff");
+$("view-pitch").onclick = () => {
+  setDisplay("pitch");
+  drawPitch();
+};
+
 const phraseKey = () =>
   [score.pieceId, score.partId, phrase.startBeat].join("/");
 const bars = (p) =>
@@ -72,6 +143,12 @@ function setMessage(title, detail, action = null) {
 }
 function controls(busy) {
   document.body.classList.toggle("performing", busy);
+  document.body.classList.toggle("in-drill", Boolean(drill));
+  staff.locked = busy;
+  $("chart-hint").hidden = busy;
+  $("leave-drill").hidden = !drill;
+  $("view-staff").disabled = busy;
+  $("view-pitch").disabled = busy;
   for (const el of [$("sing"), $("listen"), $("starting")]) el.hidden = busy;
   $("stop").hidden = !busy;
   for (const el of [
@@ -97,12 +174,20 @@ function svg(tag, attrs, parent, content) {
   parent.append(el);
   return el;
 }
-function draw() {
-  const chart = $("chart");
+function drawPitch() {
+  const chart = $("pitch-chart");
   chart.replaceChildren();
   chart.scrollLeft = 0;
-  const min = Math.min(...notes.map((n) => n.midi)),
-    max = Math.max(...notes.map((n) => n.midi));
+  const observed =
+    lastTake?.trace.map((f) => f.midi).sort((a, b) => a - b) || [];
+  const min = Math.min(
+    ...notes.map((n) => n.midi),
+    Math.floor(observed[Math.floor(observed.length * 0.01)] ?? Infinity),
+  );
+  const max = Math.max(
+    ...notes.map((n) => n.midi),
+    Math.ceil(observed[Math.floor(observed.length * 0.99)] ?? -Infinity),
+  );
   const width = Math.max(
     chart.clientWidth || 300,
     notes.length * 43,
@@ -167,26 +252,87 @@ function draw() {
       svg("text", { x: left + 1, y: 108, class: "syllable" }, layer, n.lyric);
     return rect;
   });
+  if (lastTake?.trace.length) {
+    let d = "",
+      prev = -Infinity;
+    for (const f of lastTake.trace) {
+      if (
+        f.midi < min - 0.5 ||
+        f.midi > max + 0.5 ||
+        f.t < 0 ||
+        f.t > duration
+      ) {
+        prev = -Infinity;
+        continue;
+      }
+      const pos = 8 + (f.t / duration) * (width - 16);
+      d +=
+        (f.t - prev > 0.035 ? " M" : " L") +
+        pos.toFixed(1) +
+        " " +
+        (y(f.midi) + 4).toFixed(1);
+      prev = f.t;
+    }
+    svg(
+      "path",
+      { d, class: "sung-trace", "aria-label": "Measured singing pitch" },
+      layer,
+    );
+  }
+  if (lastTake?.review.kind !== "pass")
+    chartNotes[lastTake?.review.noteIndex]?.classList.add("problem");
   playhead = svg(
     "line",
     { x1: 0, x2: 0, y1: 2, y2: 120, class: "playhead", visibility: "hidden" },
     layer,
   );
 }
+function draw() {
+  drawPitch();
+  const expectedIndex = index;
+  staff
+    .show(index, notes)
+    .then(() => {
+      if (expectedIndex === index && lastTake?.review.kind !== "pass") {
+        const n = notes[lastTake?.review.noteIndex];
+        if (n) staff.problem(n.beat);
+      }
+    })
+    .catch(() => {
+      if (expectedIndex === index) {
+        setDisplay("pitch");
+        drawPitch();
+        $("chart-hint").textContent =
+          "Engraving unavailable. Open the printable score above.";
+      }
+    });
+}
 function reset() {
-  phrase = score.phrases[index];
+  document
+    .querySelector(".settings")
+    .after(document.querySelector(".feedback"));
+  stopAudition();
+  lastTake = null;
+  pickedNote = null;
+  $("practice-selection").hidden = true;
+  $("note-detail").hidden = true;
+  phrase = drill?.figure || score.phrases[index];
   notes = getPassage(score, phrase, bpm());
   duration = ((phrase.endBeat - phrase.startBeat) * 60) / bpm();
   $("phrase").value = index;
   $("bars").textContent = bars(phrase);
   $("position").textContent =
     "Phrase " + (index + 1) + " of " + score.phrases.length;
-  $("tempo-out").value = bpm() + " BPM";
+  if (drill)
+    $("position").textContent =
+      (drill.step === "echo" ? "Echo" : "Recall") + " · " + bpm() + " BPM";
+  $("tempo-out").value = fullBpm() + " BPM";
   for (const b of focusButtons)
     b.setAttribute("aria-pressed", b.dataset.focus === focus);
   $("shape-wrap").hidden = focus !== "dynamics";
   $("lyrics").textContent =
     phrase.text || notes.map((n) => n.lyric).join(" · ");
+  setDisplay(display);
   draw();
   progress();
   controls(false);
@@ -219,7 +365,7 @@ function reset() {
   save(".settings", {
     index,
     focus,
-    bpm: bpm(),
+    bpm: fullBpm(),
     shape: $("shape").value,
     guide: $("guide").value,
   });
@@ -233,6 +379,7 @@ function finish() {
   $("chart").style.visibility = "";
   $("lyrics").style.visibility = "";
   playhead?.setAttribute("visibility", "hidden");
+  staff.mark(null, NaN);
   chartNotes[lastActive]?.classList.remove("active");
   lastActive = -1;
   controls(false);
@@ -242,6 +389,8 @@ function mark(time, show) {
   const i = notes.findIndex(
     (n) => n.start <= time && time < n.start + n.length,
   );
+  staff.mark(notes[i], phrase.startBeat + (time * bpm()) / 60);
+  if (display === "staff") return;
   if (i !== lastActive) {
     chartNotes[lastActive]?.classList.remove("active");
     chartNotes[i]?.classList.add("active");
@@ -251,32 +400,102 @@ function mark(time, show) {
   playhead.setAttribute("visibility", "visible");
   playhead.setAttribute("x1", x);
   playhead.setAttribute("x2", x);
-  const chart = $("chart");
+  const chart = $("pitch-chart");
   if (x < chart.scrollLeft || x > chart.scrollLeft + chart.clientWidth - 16)
     chart.scrollLeft = Math.max(0, x - chart.clientWidth * 0.24);
 }
-function showReview(review) {
-  if (Number.isInteger(review.noteIndex)) {
+function startFigure(noteIndex, targetStage) {
+  drill = {
+    figure: repairFigure(notes, noteIndex, phrase),
+    step: "echo",
+    stage: targetStage,
+  };
+  setDisplay("staff");
+  reset();
+  start("echo");
+}
+$("practice-selection").onclick = () => {
+  if (pickedNote && !session && !drill)
+    startFigure(notes.indexOf(pickedNote), focus);
+};
+function showReview(review, frames, noiseDb) {
+  const trace =
+    review.stage === "signal"
+      ? []
+      : frames
+          .filter(
+            (f) =>
+              f.hz &&
+              f.confidence >= 0.85 &&
+              f.db >= Math.max(-64, noiseDb + 9),
+          )
+          .map((f) => ({
+            t: f.time - (review.pulseOffset || 0),
+            midi: 69 + 12 * Math.log2(f.hz / 440),
+          }));
+  lastTake = { review, trace };
+  document.querySelector(".desk").after(document.querySelector(".feedback"));
+  drawPitch();
+  setDisplay(display);
+  if (Number.isInteger(review.noteIndex) && review.kind !== "pass") {
     const node = chartNotes[review.noteIndex];
-    node.classList.add("problem");
-    $("chart").scrollLeft = Math.max(
+    $("pitch-chart").scrollLeft = Math.max(
       0,
-      Number(node.getAttribute("x")) - $("chart").clientWidth * 0.3,
+      Number(node.getAttribute("x")) - $("pitch-chart").clientWidth * 0.3,
     );
+    staff.problem(notes[review.noteIndex].beat);
   }
-  history = recordRecall(history, phraseKey(), {
-    review,
-    hidden: $("guide").value === "off",
-    bpm: bpm(),
-    target: score.sourceTempo,
-    day: localDay(),
-  });
+  if (!drill)
+    history = recordRecall(history, phraseKey(), {
+      review,
+      hidden: $("guide").value === "off",
+      bpm: bpm(),
+      target: score.sourceTempo,
+      day: localDay(),
+    });
   save(".recalls", history);
   progress();
+  if (drill) {
+    if (review.kind === "pass") {
+      const echo = drill.step === "echo";
+      setMessage(
+        echo ? "You matched the figure." : "Ready for the whole phrase.",
+        echo
+          ? "Now sing the same notes at " +
+              fullBpm() +
+              " BPM after the count, with the score hidden."
+          : "Put the figure back into the phrase at " + fullBpm() + " BPM.",
+        {
+          text: echo ? "Try from memory" : "Sing whole phrase",
+          fn: () => {
+            if (echo) drill.step = "transfer";
+            else drill = null;
+            reset();
+            start("sing");
+          },
+        },
+      );
+    } else
+      setMessage(review.title, review.detail, {
+        text: "Hear and echo again",
+        fn: () => {
+          drill.step = "echo";
+          reset();
+          start("echo");
+        },
+      });
+    return;
+  }
   if (matchMedia("(max-width:620px)").matches)
-    $("verdict").scrollIntoView({ block: "center" });
+    document.querySelector(".paper").scrollIntoView({ block: "start" });
   const retry = { text: "Hear phrase again", fn: () => start("listen") };
   let action = retry;
+  if (Number.isInteger(review.noteIndex) && review.kind !== "pass") {
+    action = {
+      text: "Practice this figure",
+      fn: () => startFigure(review.noteIndex, review.stage),
+    };
+  }
   if (review.kind === "pass") {
     action =
       focus === "pitch"
@@ -293,6 +512,16 @@ function showReview(review) {
 }
 async function start(mode) {
   if (session || !score) return;
+  if (mode === "sing" && drill?.step === "echo") mode = "echo";
+  const singing = mode === "sing" || mode === "echo";
+  const hidden =
+    singing && (drill ? drill.step === "transfer" : $("guide").value === "off");
+  stopAudition();
+  lastTake = null;
+  pickedNote = null;
+  $("practice-selection").hidden = true;
+  $("note-detail").hidden = true;
+  setDisplay(display);
   const token = ++run;
   let s;
   try {
@@ -300,6 +529,10 @@ async function start(mode) {
     const resumed = s.context.resume();
     controls(true);
     draw();
+    if (hidden) {
+      $("chart").style.visibility = "hidden";
+      $("lyrics").style.visibility = "hidden";
+    }
     $("action").hidden = true;
     const frames = [];
     const room = [];
@@ -321,7 +554,7 @@ async function start(mode) {
         );
       }
     };
-    if (mode === "sing") {
+    if (singing) {
       setMessage(
         "Opening the microphone…",
         "Allow microphone access to begin. You can still hear every phrase without it.",
@@ -333,9 +566,9 @@ async function start(mode) {
           const t = f.time - startAt;
           if (t < -0.35 || t > duration + 0.34) return;
           frames.push({ ...f, time: t });
-          if ($("guide").value === "off" || t < 0 || t > duration) return;
+          if (hidden || t < 0 || t > duration) return;
           if (
-            focus === "dynamics" &&
+            stage() === "dynamics" &&
             s.dynamicsOK &&
             t >= held.start + 0.04 &&
             t < held.start + held.length &&
@@ -357,7 +590,7 @@ async function start(mode) {
                 " dB from your vowel onset";
             }
           }
-          if (focus !== "pitch") return;
+          if (stage() !== "pitch") return;
           const n = notes.find((n) => n.start <= t && t < n.start + n.length);
           if (f.hz && f.db >= floor && n) {
             const cents = 1200 * Math.log2(f.hz / concertHz(n.midi));
@@ -395,35 +628,64 @@ async function start(mode) {
     const now = s.context.currentTime,
       beat = 60 / bpm(),
       listening = mode === "listen";
-    if (mode === "sing") {
+    let modelAt = null;
+    if (singing) {
       roomEnd = now + 0.56;
-      s.tone(concertHz(notes[0].midi), roomEnd + 0.15, 0.46);
-      const countAt = roomEnd + 0.84;
+      let countAt;
+      if (mode === "echo") {
+        modelAt = roomEnd + 0.12;
+        s.reference(
+          notes,
+          modelAt,
+          stage() === "dynamics"
+            ? { beat: held.beat, shape: $("shape").value }
+            : null,
+        );
+        countAt = modelAt + duration + 0.24;
+      } else if (drill?.step === "transfer") countAt = roomEnd + 0.2;
+      else {
+        s.tone(concertHz(notes[0].midi), roomEnd + 0.15, 0.46);
+        countAt = roomEnd + 0.84;
+      }
       s.count(countAt, beat);
       startAt = countAt + 4 * beat;
     } else {
       startAt = now + 0.08;
-      if (listening) s.reference(notes, startAt);
+      if (listening)
+        s.reference(
+          notes,
+          startAt,
+          stage() === "dynamics"
+            ? { beat: held.beat, shape: $("shape").value }
+            : null,
+        );
       else s.tone(concertHz(notes[0].midi), startAt, 0.85);
     }
-    const hidden = mode === "sing" && $("guide").value === "off";
-    const end =
-      mode === "starting" ? 0.95 : duration + (mode === "sing" ? 0.4 : 0.05);
+
+    const end = mode === "starting" ? 0.95 : duration + (singing ? 0.4 : 0.05);
     let lastMessage = "";
     function tick() {
       if (token !== run) return;
       const t = s.context.currentTime - startAt;
       let title, detail;
-      if (mode === "sing" && s.context.currentTime < roomEnd) {
+      if (singing && s.context.currentTime < roomEnd) {
         title = "Checking the room…";
         detail = "Stay quiet for a moment.";
-      } else if (mode === "sing" && t < -4 * beat) {
+      } else if (mode === "echo" && t < -4 * beat) {
+        title = "Listen to the figure.";
+        detail =
+          "You’ll echo these notes after four clicks at " + bpm() + " BPM.";
+        mark(s.context.currentTime - modelAt, true);
+      } else if (drill?.step === "transfer" && singing && t < -4 * beat) {
+        title = "Hear the figure internally.";
+        detail = "The four-count follows.";
+      } else if (singing && t < -4 * beat) {
         title = "Take your starting pitch.";
         detail = noteName(notes[0].midi) + " · the count-in follows.";
-      } else if (mode === "sing" && t < 0) {
+      } else if (singing && t < 0) {
         title = "Count in · " + Math.min(4, 5 + Math.floor(t / beat));
         detail = "Breathe and hear the opening internally.";
-      } else if (mode === "sing") {
+      } else if (singing) {
         title = hidden ? "Sing from memory." : "Your turn.";
         detail = hidden
           ? "The guide returns after the phrase."
@@ -440,6 +702,7 @@ async function start(mode) {
         setMessage(title, detail);
         lastMessage = title;
       }
+      if (mode === "echo" && t >= -4 * beat && t < 0) staff.mark(null, NaN);
       if (t >= -0.35 && room.length && !roomMeasured) {
         floor = Math.max(-64, median(room) + 9);
         roomMeasured = true;
@@ -451,19 +714,21 @@ async function start(mode) {
       if (mode !== "starting") mark(t, !hidden);
       if (t >= end) {
         finish();
-        if (mode === "sing") {
+        if (singing) {
           const noiseDb = room.length ? median(room) : -65;
           showReview(
             evaluate({
               notes,
               frames,
               bpm: bpm(),
-              focus,
+              focus: stage(),
               shape: $("shape").value,
               dynamicsOK: s.dynamicsOK,
               noiseDb,
               duration,
             }),
+            frames,
+            noiseDb,
           );
         } else
           setMessage(
@@ -489,6 +754,11 @@ async function start(mode) {
     );
   }
 }
+$("leave-drill").onclick = () => {
+  if (session) finish();
+  drill = null;
+  reset();
+};
 $("action").onclick = () => coachAction?.();
 for (const id of ["sing", "listen", "starting"])
   $(id).onclick = () => start(id);
@@ -497,14 +767,17 @@ $("stop").onclick = () => {
   setMessage("Take stopped.", "Start again whenever you’re ready.");
 };
 $("phrase").onchange = () => {
+  drill = null;
   index = Number($("phrase").value);
   reset();
 };
 $("prev").onclick = () => {
+  drill = null;
   index--;
   reset();
 };
 $("next").onclick = () => {
+  drill = null;
   index++;
   reset();
 };
@@ -515,17 +788,24 @@ for (const b of focusButtons)
   };
 for (const id of ["tempo", "guide", "shape"]) $(id).oninput = reset;
 document.addEventListener("visibilitychange", () => {
-  if (document.hidden && session) {
+  if (!document.hidden) return;
+  stopAudition();
+  if (session) {
     finish();
     setMessage("Rehearsal paused.", "Return to the phrase when you’re ready.");
   }
 });
-window.addEventListener("pagehide", () => session?.close());
+window.addEventListener("pagehide", () => {
+  stopAudition();
+  session?.close();
+});
 let resizeTimer;
 window.addEventListener("resize", () => {
   clearTimeout(resizeTimer);
   resizeTimer = setTimeout(() => {
-    if (score && !session) draw();
+    // The engraving scales with the viewport. Keep the selected written note
+    // and its keyboard focus when the singer rotates a phone.
+    if (score && !session && display === "pitch") drawPitch();
   }, 100);
 });
 try {
