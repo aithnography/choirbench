@@ -564,7 +564,7 @@ export function recordRecall(
     bpm < target
   )
     return history;
-  const days = history[key] || [];
+  const days = Array.isArray(history[key]) ? history[key] : [];
   if (days.includes(day)) return history;
   return { ...history, [key]: [...days, day].slice(-2) };
 }

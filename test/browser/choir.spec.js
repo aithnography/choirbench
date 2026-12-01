@@ -185,6 +185,62 @@ test("at-tempo unguided recall earns one day, survives reload and stays scoped t
   await page.locator("#next").click();
   await expect(page.locator("#progress")).toHaveText("No recall marks yet");
 });
+test("return to a whole phrase after two days, recall it cold, then repair a missed weekly review", async ({
+  page,
+}) => {
+  const on = async (day) => page.clock.setFixedTime(new Date(2026, 2, day, 12));
+  await on(7);
+  await instrument(page);
+  await setupSinger(page);
+  await page.getByRole("button", { name: "Rhythm", exact: true }).click();
+  await page.locator("#sing").click();
+  await verdict(page, /entrances and holds/);
+  const when = page.locator("#review-when");
+  const card = page.locator("#review-start");
+  const opening = score.phrases[0];
+  const notes = getPassage(score, opening, 120);
+  const duration = (opening.endBeat - opening.startBeat) / 2;
+  await expect(when).toHaveText(/Mar 9/);
+  await on(8);
+  await page.reload();
+  await expect(card).toBeHidden();
+  await on(9);
+  await page.reload();
+  await expect(card).toBeVisible();
+  await expect(page.locator("#chart")).toBeHidden();
+  await expect(page.locator("#lyrics")).toBeHidden();
+  await expect(page.locator("#review-phrase")).toHaveText(opening.title);
+  await feedSinger(page, notes, duration, 120);
+  await card.click();
+  await expect(page.locator("#verdict")).toHaveText("Sing from memory.", {
+    timeout: 8000,
+  });
+  await expect(page.locator("#chart")).toBeHidden();
+  await verdict(page, /entrances and holds/);
+  await expect(when).toHaveText(/Mar 16/);
+  await expect(page.locator("#guide")).toHaveValue("on");
+  await expect(page.locator("#staff")).toBeVisible();
+  await expect(page.locator("#progress")).toHaveText("One recall day");
+  await on(16);
+  await page.reload();
+  await feedSinger(page, notes, duration, 120, { silent: true });
+  await card.click();
+  await verdict(page, /couldn’t hear/);
+  await expect(card).toBeVisible();
+  await expect(page.locator("#chart")).toBeHidden();
+  await feedSinger(page, notes, duration, 120, { detune: { 4: 80 } });
+  await card.click();
+  await verdict(page, /landed high/);
+  await expect(when).toHaveText(/Mar 18/);
+  await expect(page.locator("#action")).toHaveText("Practice this figure");
+  await expect(page.locator("#progress")).toHaveText("One recall day");
+  await on(18);
+  await page.reload();
+  await page.getByRole("button", { name: "Study with score" }).click();
+  await expect(page.locator("#staff")).toBeVisible();
+  await expect(when).toHaveText(/Mar 19/);
+  await expect(card).toBeHidden();
+});
 test("sing a grow, distinguish an opposite taper, and preserve the pitch-first correction", async ({
   page,
 }) => {

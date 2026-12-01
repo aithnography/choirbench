@@ -29,6 +29,15 @@
           >
         </div>
       </section>
+      <section id="review-panel" aria-label="Spaced review" hidden>
+        <div>
+          <span class="label" id="review-when"></span
+          ><strong id="review-phrase"></strong>
+        </div>
+        <button id="review-start" aria-describedby="review-phrase" hidden>
+          Review from memory
+        </button>
+      </section>
       <section class="desk" aria-label="Practice passage">
         <div class="passage">
           <div>
@@ -45,6 +54,10 @@
         <div class="paper">
           <div class="paperhead">
             <strong id="bars">Tenor line</strong><span id="position"></span>
+          </div>
+          <div id="score-cover" hidden>
+            <span>The score is covered for your first try.</span>
+            <button id="show-score">Study with score</button>
           </div>
           <div class="scoretools">
             <div class="seg" role="group" aria-label="Music display">
@@ -79,6 +92,51 @@
           ><button id="stop" hidden>Stop</button
           ><button id="leave-drill" hidden>Back to whole phrase</button>
         </div>
+        <details id="ensemble">
+          <summary>Backing tracks</summary>
+          <p>
+            Build the harmony one part at a time. The voices sing “ah.” Toggle a
+            part as the phrase plays, or sing along with the microphone off.
+          </p>
+          <div id="mix-tracks"></div>
+          <div class="mix-actions">
+            <button id="play-mix" disabled>Play mix</button>
+            <button class="mix-preset" data-mix="solo" disabled>
+              Tenor only
+            </button>
+            <button class="mix-preset" data-mix="others" disabled>
+              Everyone except tenor
+            </button>
+            <span id="mix-status" role="status"></span>
+          </div>
+          <p class="mix-credit">
+            <a
+              href="https://github.com/aithnography/choirbench/blob/main/public/ensemble/voices/SOURCE.md"
+              >VocalSet / epic-choir recordings</a
+            >
+            ·
+            <a
+              href="https://github.com/aithnography/choirbench/blob/main/public/ensemble/instruments/SOURCE.md"
+              >VSCO 2 instrument recordings</a
+            >
+          </p>
+          <div class="concert">
+            <div>
+              <strong>With the words</strong
+              ><span
+                ><a
+                  href="https://commons.wikimedia.org/wiki/File:Handel_-_messiah_-_44_hallelujah.ogg"
+                  >MIT Concert Choir · William C. Cutter</a
+                >
+                ·
+                <a href="https://creativecommons.org/licenses/by-sa/2.0/"
+                  >CC BY-SA 2.0</a
+                ></span
+              >
+            </div>
+            <button id="hear-concert" disabled>Hear choir performance</button>
+          </div>
+        </details>
       </section>
       <section class="settings" aria-label="Practice settings">
         <div>
@@ -157,8 +215,12 @@
         </p>
         <p>
           For a recall mark, hide the cues and pass rhythm or dynamics at 120
-          BPM or faster. Repeat on another day for a second mark. This browser
-          saves marks and settings. Microphone audio stays on this device.
+          BPM or faster. Two days after a complete rhythm or dynamics pass,
+          “Review from memory” gives you the starting pitch and four clicks. A
+          successful review brings the phrase back in a week. You can always
+          open the score to study and return the next day. This browser saves
+          your schedule, marks, and settings. Microphone audio stays on this
+          device.
         </p>
       </details>
       <footer>

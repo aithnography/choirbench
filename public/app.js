@@ -9,7 +9,9 @@ import {
   repairFigure,
 } from "./practice.js";
 import { Staff } from "./notation.js";
+import { dueDay, nextReview, practiceDay, reviewDate } from "./reviews.js";
 import { Session } from "./audio/session.js";
+import { EnsemblePanel } from "./ensemble.js";
 
 const $ = (id) => document.getElementById(id);
 const focusButtons = [...document.querySelectorAll("[data-focus]")];
@@ -66,6 +68,12 @@ function explainSymbol(text) {
   $("note-detail").hidden = false;
 }
 const staff = new Staff($("staff"), auditionNote, explainSymbol);
+const ensemble = new EnsemblePanel(
+  $("ensemble"),
+  load(".mix", ["tenor"]),
+  (ids) => save(".mix", ids),
+  () => start("mix"),
+);
 function stopAudition() {
   clearTimeout(auditionTimer);
   audition?.close();
@@ -117,8 +125,8 @@ $("view-pitch").onclick = () => {
   drawPitch();
 };
 
-const phraseKey = () =>
-  [score.pieceId, score.partId, phrase.startBeat].join("/");
+const phraseKey = (p = phrase) =>
+  [score.pieceId, score.partId, p.startBeat].join("/");
 const bars = (p) =>
   "Bars " + (1 + Math.floor(p.startBeat / 4)) + "–" + Math.ceil(p.endBeat / 4);
 function localDay() {
@@ -134,6 +142,57 @@ function progress() {
         ? "One recall day"
         : "No recall marks yet";
 }
+let queuedIndex = null;
+const sessionSchedule = new Map();
+function scheduledDay(p) {
+  const key = phraseKey(p);
+  return dueDay(load(".review." + key, sessionSchedule.get(key)), history[key]);
+}
+function saveDue(p, due) {
+  const key = phraseKey(p);
+  sessionSchedule.set(key, due);
+  save(".review." + key, due);
+}
+function refreshReviews() {
+  if (!score) return;
+  const today = practiceDay();
+  const queue = score.phrases
+    .map((p, i) => ({ i, due: scheduledDay(p) }))
+    .filter((item) => item.due !== null)
+    .sort((a, b) => a.due - b.due || a.i - b.i);
+  const due = queue.filter((item) => item.due <= today);
+  const selected = due.find((item) => item.i === index);
+  const first = selected || due[0] || queue[0];
+  queuedIndex = due.length ? first.i : null;
+  const cover = Boolean(selected && !drill && !session);
+  document.querySelector(".paper").classList.toggle("review-covered", cover);
+  $("score-cover").hidden = !cover;
+  $("review-panel").hidden = !first || !!drill || !!session;
+  if (!first) return;
+  $("review-when").textContent = due.length
+    ? "Due for recall"
+    : "Next review · " + reviewDate(first.due);
+  $("review-phrase").textContent = score.phrases[first.i].title;
+  $("review-start").hidden = !due.length;
+}
+function studyInstead() {
+  const day = scheduledDay(score.phrases[index]);
+  const today = practiceDay();
+  // The singer can study freely. Offer the next unprompted return on a fresh day.
+  if (day !== null && day <= today) saveDue(score.phrases[index], today + 1);
+}
+$("show-score").onclick = () => {
+  studyInstead();
+  reset();
+};
+$("review-start").onclick = () => {
+  refreshReviews();
+  if (queuedIndex === null || session) return;
+  index = queuedIndex;
+  drill = null;
+  reset();
+  start("review");
+};
 function setMessage(title, detail, action = null) {
   $("verdict").textContent = title;
   $("detail").textContent = detail;
@@ -142,6 +201,7 @@ function setMessage(title, detail, action = null) {
   if (action) $("action").textContent = action.text;
 }
 function controls(busy) {
+  ensemble.setBusy(busy);
   document.body.classList.toggle("performing", busy);
   document.body.classList.toggle("in-drill", Boolean(drill));
   staff.locked = busy;
@@ -161,6 +221,7 @@ function controls(busy) {
     el.disabled = busy;
   $("prev").disabled = busy || index === 0;
   $("next").disabled = busy || index === score.phrases.length - 1;
+  refreshReviews();
 }
 let chartNotes = [],
   playhead,
@@ -317,6 +378,7 @@ function reset() {
   $("practice-selection").hidden = true;
   $("note-detail").hidden = true;
   phrase = drill?.figure || score.phrases[index];
+  ensemble.phrase = phrase;
   notes = getPassage(score, phrase, bpm());
   duration = ((phrase.endBeat - phrase.startBeat) * 60) / bpm();
   $("phrase").value = index;
@@ -359,8 +421,14 @@ function reset() {
       ". Keep the mic in one place.",
   };
   setMessage(
-    focus === "dynamics" ? "Shape a held note." : "Hear it, then sing it back.",
-    help[focus],
+    !$("score-cover").hidden
+      ? "Recall the phrase."
+      : focus === "dynamics"
+        ? "Shape a held note."
+        : "Hear it, then sing it back.",
+    !$("score-cover").hidden
+      ? "Take the starting pitch and sing from memory, or open the score to study."
+      : help[focus],
   );
   save(".settings", {
     index,
@@ -384,6 +452,55 @@ function finish() {
   lastActive = -1;
   controls(false);
 }
+
+$("hear-concert").onclick = () => {
+  if (session || drill) return;
+  studyInstead();
+  reset();
+  const cue = ensemble.concertCues?.[index];
+  const audio = new Audio(
+    new URL("./ensemble/performance/hallelujah.ogg", import.meta.url),
+  );
+  const take = {
+    close() {
+      audio.onended = audio.ontimeupdate = audio.onerror = null;
+      audio.pause();
+      audio.removeAttribute("src");
+      audio.load();
+    },
+  };
+  session = take;
+  controls(true);
+  setMessage(
+    "Listen to the concert choir.",
+    "Hear the English words at the conductor’s tempo.",
+  );
+  const done = () => {
+    if (session !== take) return;
+    finish();
+    setMessage(
+      "Ready when you are.",
+      "Sing the tenor phrase after the four-count.",
+    );
+  };
+  const failed = () => {
+    if (session !== take) return;
+    finish();
+    setMessage(
+      "Concert recording unavailable.",
+      "Open the MIT Concert Choir recording link under Backing tracks.",
+    );
+  };
+  audio.onended = done;
+  audio.onerror = failed;
+  if (cue) {
+    audio.currentTime = cue.start;
+    audio.ontimeupdate = () => {
+      if (audio.currentTime >= cue.end) done();
+    };
+  }
+  audio.play().catch(failed);
+};
 function mark(time, show) {
   if (!show || time < 0 || time > duration) return;
   const i = notes.findIndex(
@@ -405,6 +522,7 @@ function mark(time, show) {
     chart.scrollLeft = Math.max(0, x - chart.clientWidth * 0.24);
 }
 function startFigure(noteIndex, targetStage) {
+  studyInstead();
   drill = {
     figure: repairFigure(notes, noteIndex, phrase),
     step: "echo",
@@ -418,7 +536,7 @@ $("practice-selection").onclick = () => {
   if (pickedNote && !session && !drill)
     startFigure(notes.indexOf(pickedNote), focus);
 };
-function showReview(review, frames, noiseDb) {
+function showReview(review, frames, noiseDb, scheduled, day) {
   const trace =
     review.stage === "signal"
       ? []
@@ -445,16 +563,31 @@ function showReview(review, frames, noiseDb) {
     );
     staff.problem(notes[review.noteIndex].beat);
   }
-  if (!drill)
-    history = recordRecall(history, phraseKey(), {
+  let nextDate = null;
+  if (!drill) {
+    const previous = scheduledDay(phrase);
+    const next = nextReview(previous, day, review, scheduled);
+    if (next !== previous) {
+      saveDue(phrase, next);
+      nextDate = reviewDate(next);
+    }
+    const stored = load(".recalls", history);
+    if (stored && typeof stored === "object" && !Array.isArray(stored))
+      history = stored;
+    const marked = recordRecall(history, phraseKey(), {
       review,
-      hidden: $("guide").value === "off",
+      hidden: scheduled || $("guide").value === "off",
       bpm: bpm(),
       target: score.sourceTempo,
       day: localDay(),
     });
-  save(".recalls", history);
+    if (marked !== history) {
+      history = marked;
+      save(".recalls", history);
+    }
+  }
   progress();
+  refreshReviews();
   if (drill) {
     if (review.kind === "pass") {
       const echo = drill.step === "echo";
@@ -498,7 +631,7 @@ function showReview(review, frames, noiseDb) {
   }
   if (review.kind === "pass") {
     action =
-      focus === "pitch"
+      focus === "pitch" && !scheduled
         ? {
             text: "Practice rhythm",
             fn: () => {
@@ -508,14 +641,34 @@ function showReview(review, frames, noiseDb) {
           }
         : { text: "Sing again", fn: () => start("sing") };
   }
-  setMessage(review.title, review.detail, action);
+  let detail = review.detail;
+  if (scheduled && review.kind === "pass") {
+    detail = "You recalled the whole phrase at " + bpm() + " BPM.";
+    if (queuedIndex !== null)
+      action = {
+        text: "Review next phrase",
+        fn: () => $("review-start").click(),
+      };
+  }
+  if (scheduled && review.kind === "uncertain") {
+    detail += " This phrase is still due.";
+    action = { text: "Try review again", fn: () => start("review") };
+  }
+  if (nextDate) detail += " Next review · " + nextDate + ".";
+  setMessage(review.title, detail, action);
 }
 async function start(mode) {
   if (session || !score) return;
   if (mode === "sing" && drill?.step === "echo") mode = "echo";
-  const singing = mode === "sing" || mode === "echo";
+  const scheduled = mode === "review";
+  const day = practiceDay();
+  if (!scheduled && !drill) studyInstead();
+  const takeStage = scheduled ? "rhythm" : stage();
+  const singing = mode === "sing" || mode === "echo" || scheduled;
   const hidden =
-    singing && (drill ? drill.step === "transfer" : $("guide").value === "off");
+    singing &&
+    (scheduled ||
+      (drill ? drill.step === "transfer" : $("guide").value === "off"));
   stopAudition();
   lastTake = null;
   pickedNote = null;
@@ -568,7 +721,7 @@ async function start(mode) {
           frames.push({ ...f, time: t });
           if (hidden || t < 0 || t > duration) return;
           if (
-            stage() === "dynamics" &&
+            takeStage === "dynamics" &&
             s.dynamicsOK &&
             t >= held.start + 0.04 &&
             t < held.start + held.length &&
@@ -590,7 +743,7 @@ async function start(mode) {
                 " dB from your vowel onset";
             }
           }
-          if (stage() !== "pitch") return;
+          if (takeStage !== "pitch") return;
           const n = notes.find((n) => n.start <= t && t < n.start + n.length);
           if (f.hz && f.db >= floor && n) {
             const cents = 1200 * Math.log2(f.hz / concertHz(n.midi));
@@ -624,6 +777,11 @@ async function start(mode) {
         }),
       ]);
     } else await resumed;
+    let mix;
+    if (mode === "mix" && token === run) {
+      setMessage("Loading the mix…", "The selected parts will start together.");
+      mix = await ensemble.prepare(s.context, phrase, bpm());
+    }
     if (token !== run) return;
     const now = s.context.currentTime,
       beat = 60 / bpm(),
@@ -651,7 +809,10 @@ async function start(mode) {
       startAt = countAt + 4 * beat;
     } else {
       startAt = now + 0.08;
-      if (listening)
+      if (mix) {
+        mix.start(startAt);
+        ensemble.refresh();
+      } else if (listening)
         s.reference(
           notes,
           startAt,
@@ -690,6 +851,10 @@ async function start(mode) {
         detail = hidden
           ? "The guide returns after the phrase."
           : "Keep the pulse you heard in the count-in.";
+      } else if (mix) {
+        title = "Sing with the ensemble.";
+        detail =
+          "Follow the tenor staff. You can add or remove a part as you sing.";
       } else {
         title = listening
           ? "Listen to the tenor line."
@@ -721,7 +886,7 @@ async function start(mode) {
               notes,
               frames,
               bpm: bpm(),
-              focus: stage(),
+              focus: takeStage,
               shape: $("shape").value,
               dynamicsOK: s.dynamicsOK,
               noiseDb,
@@ -729,6 +894,8 @@ async function start(mode) {
             }),
             frames,
             noiseDb,
+            scheduled,
+            day,
           );
         } else
           setMessage(
@@ -788,13 +955,53 @@ for (const b of focusButtons)
   };
 for (const id of ["tempo", "guide", "shape"]) $(id).oninput = reset;
 document.addEventListener("visibilitychange", () => {
-  if (!document.hidden) return;
+  if (!document.hidden) {
+    refreshReviews();
+    return;
+  }
   stopAudition();
   if (session) {
     finish();
     setMessage("Rehearsal paused.", "Return to the phrase when you’re ready.");
   }
 });
+window.addEventListener("focus", refreshReviews);
+window.addEventListener("storage", (event) => {
+  const prefix = namespace + ".review.";
+  if (event.key === null) sessionSchedule.clear();
+  if (event.key?.startsWith(prefix))
+    sessionSchedule.delete(event.key.slice(prefix.length));
+  if (event.key === null || event.key === namespace + ".recalls") {
+    const stored = load(".recalls", {});
+    history =
+      stored && typeof stored === "object" && !Array.isArray(stored)
+        ? stored
+        : {};
+    if (score) progress();
+  }
+  if (
+    event.key === null ||
+    event.key.startsWith(prefix) ||
+    event.key === namespace + ".recalls"
+  )
+    refreshReviews();
+});
+function refreshAtMidnight() {
+  const now = new Date();
+  const tomorrow = new Date(
+    now.getFullYear(),
+    now.getMonth(),
+    now.getDate() + 1,
+  );
+  setTimeout(
+    () => {
+      refreshReviews();
+      refreshAtMidnight();
+    },
+    tomorrow - now + 50,
+  );
+}
+refreshAtMidnight();
 window.addEventListener("pagehide", () => {
   stopAudition();
   session?.close();

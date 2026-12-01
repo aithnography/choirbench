@@ -105,6 +105,31 @@ footer,
   border-radius: 15px;
   overflow: hidden;
 }
+#review-panel,
+#score-cover {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8rem;
+  flex-wrap: wrap;
+}
+#review-panel {
+  margin: 0 0 14px;
+  padding: 12px 18px;
+  background: #e9efdf;
+  border-left: 3px solid #52745b;
+  border-radius: 5px;
+}
+#review-panel .label,
+#review-phrase {
+  display: block;
+}
+#score-cover {
+  margin: 16px 0 2px;
+}
+.review-covered :is(#chart, #lyrics, .scoretools, .note-inspector) {
+  display: none;
+}
 .passage,
 .paperhead,
 .transport,
@@ -602,4 +627,81 @@ footer a {
 }
 .desk + .feedback {
   margin-top: 12px;
+}
+
+#ensemble {
+  margin: 0;
+  padding: 10px clamp(14px, 3vw, 24px);
+  border-top: 1px solid var(--line);
+  font-size: 0.9rem;
+}
+#ensemble[open] {
+  padding-bottom: 16px;
+}
+#ensemble p {
+  margin: 8px 0 14px;
+}
+#mix-tracks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 22px;
+}
+#mix-tracks fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+#mix-tracks legend {
+  font-weight: 650;
+  color: var(--ink);
+  padding: 0;
+}
+#mix-tracks label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px 5px 0;
+  cursor: pointer;
+}
+#mix-tracks input {
+  margin: 0;
+  accent-color: #205a43;
+}
+#mix-tracks small {
+  font-weight: 400;
+  font-style: italic;
+}
+.mix-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  margin-top: 12px;
+}
+.mix-preset {
+  background: transparent;
+  border: none;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+  font-size: 0.85rem;
+}
+.in-drill #ensemble {
+  display: none;
+}
+.concert {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.concert span {
+  display: block;
+  font-size: 0.85rem;
+}
+#ensemble .mix-credit {
+  font-size: 0.78rem;
+  margin: 12px 0;
 }

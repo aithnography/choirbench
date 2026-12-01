@@ -14,11 +14,21 @@ Duke, Simmons and Cash observed 17 advanced pianists learning a short passage. T
 | Imitate | Sing with a four-beat count-in and optional visual guide. | Measures a short quiet-room sample, plays the cue and clicks, then listens with the guide audio silent. |
 | Locate | Identify one thing to change. | Reports a syllable, sounding note and bar where available. An unclear signal produces an indeterminate result. |
 | Repair | Slow down, replay or repeat the phrase. | Plays a short figure around the marked note at about 80% tempo, rounded to the nearest 4 BPM with a 48 BPM floor. After an echo, the singer retrieves the figure at the original tempo before returning to the full phrase. Only the full phrase qualifies for recall marks. |
-| Retrieve | Hide the guide, sing in time, then return another day. | Records up to two distinct successful recall days per piece, part and phrase at source tempo or faster. |
+| Retrieve | Return on a later day and sing the whole phrase from its starting pitch. | Shows a due phrase, covers the score and lyrics, and checks pitch and rhythm at the chosen tempo. Successful returns at source tempo or faster can also earn two distinct recall-day marks. |
 
 The score preserves rests within phrases, changes of pitch on one vowel, written ties, and rearticulations on the same pitch. For example, “Kings” in bars 75–76 holds D4 over a barline before “and” begins on D4 again. The singer determines the final fermata release. [Edition and import](../public/score/SOURCE.md)
 
+## Spacing vocal practice
+
+Katz, Ando and Wiseheart taught university students a two-verse song and compared a second learning session after ten minutes, two days, or one week. At the test three weeks later, spacing benefited word recall. Evidence for improved melodic accuracy was weaker. Katz and Wiseheart subsequently tested a four-phrase wordless melody and found better delayed sung recall with either spaced interval. The analysis included 90 participants who successfully learned the initial melody and had usable recordings. Neither experiment established an advantage of a week over two days. [Song experiment](https://doi.org/10.1186/s41235-021-00345-7) · [Sung-melody experiment](https://doi.org/10.1177/03057356251401906)
+
+Choirbench schedules the complete phrase two local calendar days after a successful rhythm or dynamics take. On a due day, the singer chooses **Review from memory** before seeing the notation. One starting pitch and four clicks cue the entrance. A successful pitch-and-rhythm review returns in seven days. A specific missed note or entrance offers immediate repair and a return in two days. An unclear signal keeps the phrase due. Choosing to study a due phrase with its score or model defers the memory attempt until tomorrow. Fragment drills and early repetitions cannot advance the schedule. Previous at-tempo recall marks seed a first review.
+
+Two days followed by weekly reviews is a rehearsal choice. Both experiments compared one spacing interval before a delayed final test. They did not test this sequence, a weekly maintenance algorithm, Handel’s choral writing, dynamics, or automated lyric assessment. Our microphone measures the sung pitches and entrances. The singer checks their own words when the score returns.
+
 ## Signal and feedback
+
+Once a tenor can sing the line alone, they can try holding it against an independent line. The ensemble player starts with tenor, offers the other three choir parts and eight orchestral staves individually, and remembers the chosen mix. Each recorded sample is selected for the written concert pitch and scheduled from the same audio clock as the staff. Sounds already in progress resume inside the sample when a layer joins. The microphone stays off. A separate archival performance illustrates how the text, consonants, and releases fit together at the conductor’s tempo. The singer can compare that example with the engraved part and then return to the unaccompanied assessment.
 
 The optional **Your pitch** view overlays confident voiced samples on the sounding target. It aligns the take to the same relative pulse used for scoring and breaks the line when voicing disappears. It holds pitch observations from the latest take in memory.
 
